@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>蒼穹之塔與無盡深淵 — 獨立冒險 RPG</title>
+<style>
+:root {
+  --bg: #0d1017;
+  --panel: #151a24;
+  --panel2: #1c2331;
+  --border: #2a3447;
+  --text: #e6ecf5;
+  --muted: #8c9bb3;
+  --gold: #eab308;
+  --gold-dim: #a16207;
+  --hp: #ef4444;
+  --mp: #3b82f6;
+  --green: #22c55e;
+  --purple: #a855f7;
+  --cyan: #06b6d4;
+  --orange: #f97316;
+  --radius: 10px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: 14px; line-height: 1.5;
+  overflow-x: hidden;
+}
+button {
+  font-family: inherit; font-size: 13px; font-weight: 600;
+  color: var(--text); background: var(--panel2);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) { background: #252f42; border-color: #445473; }
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-gold { background: linear-gradient(180deg, #ca8a04, #92400e); border-color: #eab308; color: #fff; }
+.btn-gold:hover:not(:disabled) { background: linear-gradient(180deg, #eab308, #a16207); }
+.btn-green { background: #15803d; border-color: #22c55e; color: #fff; }
+.btn-green:hover:not(:disabled) { background: #16a34a; }
+.btn-red { background: #991b1b; border-color: #ef4444; color: #fff; }
+.btn-red:hover:not(:disabled) { background: #b91c1c; }
+.btn-purple { background: #6b21a8; border-color: #a855f7; color: #fff; }
+.btn-purple:hover:not(:disabled) { background: #7e22ce; }
+.btn-cyan { background: #0e7490; border-color: #06b6d4; color: #fff; }
+.btn-sm { padding: 5px 9px; font-size: 12px; }
+
+input, select {
+  font-family: inherit; font-size: 13px; color: var(--text);
+  background: #0f141e; border: 1px solid var(--border);
+  border-radius: 7px; padding: 7px 10px; outline: none;
+}
+input:focus, select:focus { border-color: var(--gold); }
+
+/* Layout */
+.app-wrap { max-width: 960px; margin: 0 auto; padding: 10px 10px 80px; }
+.topbar {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px;
+}
+.top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.brand { font-size: 16px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
+.res-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+  padding-top: 8px; border-top: 1px solid var(--border);
+}
+.pill {
+  background: #0f141e; border: 1px solid var(--border);
+  border-radius: 999px; padding: 3px 9px; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.hp-bar-wrap { width: 100%; height: 8px; background: #0b0e14; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+.hp-bar-fill { height: 100%; background: linear-gradient(90deg, #dc2626, #f87171); transition: width 0.2s; }
+.exp-bar-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #60a5fa); transition: width 0.2s; }
+
+/* Navigation */
+.nav-tabs {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px;
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 8px 4px; font-size: 12px; gap: 2px;
+  background: var(--panel); border: 1px solid var(--border);
+}
+.nav-btn.active {
+  background: #231e12; border-color: var(--gold); color: var(--gold);
+}
+.nav-btn .ico { font-size: 17px; }
+
+/* Cards & Grids */
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
+}
+.card-title {
+  font-size: 15px; font-weight: 700; color: var(--gold);
+  margin: 0 0 8px 0; display: flex; justify-content: space-between; align-items: center;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+@media (max-width: 600px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .nav-btn { font-size: 11px; padding: 6px 2px; }
+}
+
+/* World Map Diagram */
+.world-map {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 8px; align-items: stretch;
+}
+.hub-box {
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 10px; text-align: center;
+  cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.hub-box:hover { border-color: var(--gold); background: #222b3d; }
+.hub-tower { grid-column: 2; grid-row: 1; border-color: #60a5fa; }
+.hub-market { grid-column: 1; grid-row: 2; border-color: #34d399; }
+.hub-safe { grid-column: 2; grid-row: 2; border-color: var(--gold); background: #211c12; }
+.hub-gacha { grid-column: 3; grid-row: 2; border-color: #c084fc; }
+.hub-dungeon { grid-column: 2; grid-row: 3; border-color: #f87171; border-radius: 10px 10px 28px 28px; }
+.hub-title { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+.hub-sub { font-size: 11px; color: var(--muted); }
+
+/* Rarity & Element Badges */
+.r-common { color: #cbd5e1; }
+.r-uncommon { color: #4ade80; }
+.r-rare { color: #60a5fa; }
+.r-epic { color: #c084fc; }
+.r-legendary { color: #fbbf24; }
+.r-mythic { color: #f43f5e; font-weight: 800; }
+
+.tag {
+  display: inline-block; padding: 1px 6px; border-radius: 5px;
+  font-size: 11px; font-weight: 600; background: #0f141e; border: 1px solid var(--border);
+}
+.el-fire { color: #fb923c; border-color: #ea580c; }
+.el-water { color: #38bdf8; border-color: #0284c7; }
+.el-wind { color: #4ade80; border-color: #16a34a; }
+.el-earth { color: #d6a468; border-color: #a16207; }
+.el-light { color: #fde047; border-color: #ca8a04; }
+.el-dark { color: #c084fc; border-color: #9333ea; }
+
+/* Timer */
+.timer-display {
+  font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums;
+  text-align: center; color: var(--gold); letter-spacing: 2px; margin: 6px 0;
+}
+.chip-group { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+.chip {
+  padding: 4px 10px; font-size: 12px; border-radius: 999px;
+  background: #0f141e; border: 1px solid var(--border); color: var(--muted);
+}
+.chip.active { background: #2b2210; border-color: var(--gold); color: var(--gold); }
+
+/* Adventure / Combat */
+.node-card {
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 12px; cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.node-card:hover { border-color: var(--gold); background: #232d40; }
+.log-box {
+  background: #0b0e14; border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; max-height: 170px; overflow-y: auto; font-size: 12px;
+}
+.log-line { padding: 2px 0; border-bottom: 1px solid #161c27; }
+.log-line:last-child { border-bottom: none; }
+
+/* Lists */
+.item-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: #0f141e; border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; flex-wrap: wrap;
+}
+.muted { color: var(--muted); font-size: 12px; }
+.divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 999; padding: 14px;
+}
+.modal-box {
+  background: var(--panel); border: 1px solid var(--gold-dim);
+  border-radius: 12px; max-width: 520px; width: 100%;
+  max-height: 86vh; overflow-y: auto; padding: 16px;
+}
+.toast {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  background: #1e293b; border: 1px solid var(--gold); color: #fff;
+  padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  z-index: 1000; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  pointer-events: none; opacity: 0; transition: opacity 0.2s;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app-wrap">
+  <!-- Top Status Bar -->
+  <div class="topbar" id="topbar"></div>
+
+  <!-- Navigation -->
+  <div class="nav-tabs" id="nav-tabs"></div>
+
+  <!-- Main Dynamic Content -->
+  <div id="main-view"></div>
+
+  <!-- Compact Activity Log -->
+  <div class="card">
+    <div class="card-title">
+      <span>📜 冒險日誌</span>
+      <button class="btn-sm" onclick="clearLogs()">清空</button>
+    </div>
+    <div class="log-box" id="log-box"></div>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ==================== 1. STATIC GAME DATA (PURE MEDIEVAL FANTASY) ==================== */
+const SAVE_KEY = "aetheria_tower_abyss_v1";
+
+const ELEMENTS = {
+  fire:  { name: "火", icon: "🔥", cls: "el-fire",  strong: "wind",  weak: "water" },
+  wind:  { name: "風", icon: "🌪️", cls: "el-wind",  strong: "earth", weak: "fire" },
+  earth: { name: "地", icon: "🪨", cls: "el-earth", strong: "water", weak: "wind" },
+  water: { name: "水", icon: "💧", cls: "el-water", strong: "fire",  weak: "earth" },
+  light: { name: "光", icon: "✨", cls: "el-light", strong: "dark",  weak: "dark" },
+  dark:  { name: "暗", icon: "🌑", cls: "el-dark",  strong: "light", weak: "light" }
+};
+const EL_KEYS = Object.keys(ELEMENTS);
+
+function getElementMult(atkEl, defEl) {
+  if (!atkEl || !defEl || !ELEMENTS[atkEl] || !ELEMENTS[defEl]) return { mult: 1.0, label: "" };
+  if (ELEMENTS[atkEl].strong === defEl) return { mult: 1.35, label: "屬性克制！" };
+  if (ELEMENTS[atkEl].weak === defEl) return { mult: 0.75, label: "屬性被克" };
+  return { mult: 1.0, label: "" };
+}
+
+const RARITIES = {
+  common:    { name: "普通", cls: "r-common",    mult: 1.0, affixes: 0, price: 30 },
+  uncommon:  { name: "精良", cls: "r-uncommon",  mult: 1.3, affixes: 1, price: 75 },
+  rare:      { name: "稀有", cls: "r-rare",      mult: 1.7, affixes: 2, price: 180 },
+  epic:      { name: "史詩", cls: "r-epic",      mult: 2.3, affixes: 3, price: 420 },
+  legendary: { name: "傳說", cls: "r-legendary", mult: 3.1, affixes: 3, price: 900 },
+  mythic:    { name: "神器", cls: "r-mythic",    mult: 4.5, affixes: 4, price: 2200 }
+};
+
+const PLAYER_CLASSES = [
+  { id: "paladin",   name: "聖殿騎士", icon: "🛡️", desc: "防禦與生命+20%，光屬性傷害+15%" },
+  { id: "archmage",  name: "大魔導師", icon: "🔮", desc: "技能傷害+25%，開戰冷卻-1" },
+  { id: "assassin",  name: "暗影遊俠", icon: "🗡️", desc: "暴擊率+15%，逃跑成功率+15%" },
+  { id: "berserker", name: "狂戰士",   icon: "🪓", desc: "生命越低物理攻擊越高(最高+45%)" },
+  { id: "necro",     name: "死靈法師", icon: "💀", desc: "攻擊吸血12%，暗屬性傷害+20%" },
+  { id: "chrono",    name: "時空術士", icon: "⏳", desc: "每3回合額外減少所有技能冷卻1回合" }
+];
+
+const COMPANION_POOL = [
+  { id: "c_knight",  name: "鐵壁盾衛・羅蘭",   role: "盾衛", rarity: "uncommon",  el: "earth", power: 8,  effect: "每回合替你減傷 12%" },
+  { id: "c_cleric",  name: "晨曦牧師・艾琳",   role: "牧師", rarity: "rare",      el: "light", power: 10, effect: "每回合回復 6% 最大生命" },
+  { id: "c_ranger",  name: "銀月獵手・希爾",   role: "弓手", rarity: "rare",      el: "wind",  power: 14, effect: "每回合追擊敵人造成風傷" },
+  { id: "c_pyro",    name: "赤焰法師・伊格",   role: "法師", rarity: "epic",      el: "fire",  power: 22, effect: "每回合釋放火球並降敵防" },
+  { id: "c_rogue",   name: "夜刃刺客・凱爾",   role: "刺客", rarity: "epic",      el: "dark",  power: 20, effect: "逃跑率+15%且每回合暗襲" },
+  { id: "c_alch",    name: "秘銀煉金師・諾亞", role: "煉金", rarity: "rare",      el: "water", power: 12, effect: "戰勝金幣+25%並偶爾回血" },
+  { id: "c_bard",    name: "星詠詩人・莉雅",   role: "詩人", rarity: "epic",      el: "light", power: 15, effect: "全傷害+18%，閃避+8%" },
+  { id: "c_dragon",  name: "龍血戰姬・瓦爾",   role: "龍騎", rarity: "legendary", el: "fire",  power: 36, effect: "強力龍息追擊並賦予護盾" }
+];
+
+const SKILL_POOL = [
+  { id: "s_slash",   name: "重劈斬",   el: "earth", type: "phys",  mult: 1.5, cd: 2, rarity: "common",    desc: "強力物理重擊" },
+  { id: "s_fireball",name: "烈焰火球", el: "fire",  type: "magic", mult: 1.7, cd: 2, rarity: "uncommon",  desc: "火屬性魔法爆破" },
+  { id: "s_frost",   name: "極寒冰槍", el: "water", type: "magic", mult: 1.6, cd: 2, rarity: "uncommon",  desc: "水屬性貫穿，降低敵攻15%" },
+  { id: "s_gale",    name: "疾風連刃", el: "wind",  type: "phys",  mult: 1.8, cd: 3, rarity: "rare",      desc: "高速雙重風屬性斬擊" },
+  { id: "s_smite",   name: "聖光裁決", el: "light", type: "magic", mult: 2.0, cd: 3, rarity: "rare",      desc: "光屬性審判並回復12%生命" },
+  { id: "s_drain",   name: "深淵噬魂", el: "dark",  type: "magic", mult: 1.9, cd: 3, rarity: "epic",      desc: "暗屬性重擊，吸收40%傷害為生命" },
+  { id: "s_guard",   name: "秘銀壁壘", el: "earth", type: "buff",  mult: 0,   cd: 3, rarity: "uncommon",  desc: "本回合減傷65%並回復15%生命" },
+  // Mythic / God-tier Skills (Low probability, weird or long CD)
+  { id: "g_reaper",  name: "【神技】死神之鐮", el: "dark",  type: "god_kill",   mult: 4.5, cd: 10, rarity: "mythic", desc: "對非首領直接一擊必殺；對首領造成450%暗傷(冷卻極長)" },
+  { id: "g_aegis",   name: "【神技】絕對障壁", el: "light", type: "god_shield", mult: 0,   cd: 7,  rarity: "mythic", desc: "無視傷害數值，無條件完全擋下敵人下一次攻擊" },
+  { id: "g_warp",    name: "【神技】空間摺疊", el: "wind",  type: "god_warp",   mult: 0,   cd: 8,  rarity: "mythic", desc: "脫離戰鬥並直接傳送回安全屋，或於探索時躍遷至未知節點" },
+  { id: "g_chaos",   name: "【神技】命運狂骰", el: "fire",  type: "god_chaos",  mult: 1.0, cd: 5,  rarity: "mythic", desc: "詭異神技：隨機造成 50%~650% 傷害，15%機率反噬自身15%血" },
+  { id: "g_chrono",  name: "【神技】星辰停滯", el: "water", type: "god_stun",   mult: 1.5, cd: 9,  rarity: "mythic", desc: "凍結敵人行動2回合並造成水屬性傷害" }
+];
+
+const CONSUMABLES = [
+  { id: "potion_s", name: "微光生命藥水", icon: "🧪", price: 35,  desc: "回復 45% 最大生命", type: "heal", val: 0.45 },
+  { id: "potion_l", name: "聖樹精華藥劑", icon: "⚗️", price: 90,  desc: "回復 100% 生命",    type: "heal", val: 1.0 },
+  { id: "smoke",    name: "影霧煙霧彈",   icon: "💨", price: 45,  desc: "撤退博弈成功率+35%", type: "escape", val: 0.35 },
+  { id: "scroll",   name: "歸返傳送卷軸", icon: "📜", price: 180, desc: "探索中直接安全返回安全屋", type: "return", val: 1 },
+  { id: "bomb",     name: "煉金爆裂瓶",   icon: "💣", price: 65,  desc: "戰鬥中造成無視防禦的火焰爆傷", type: "dmg", val: 60 },
+  { id: "whetstone",name: "星塵磨刀石",   icon: "💎", price: 70,  desc: "轉換為 1 顆強化石", type: "stone", val: 1 }
+];
+
+const WEAPON_NAMES = ["精鋼長劍", "秘銀法杖", "精靈獵弓", "黑曜重斧", "月光細劍", "烈焰魔劍", "寒霜權杖", "聖光戰槍"];
+const ARMOR_NAMES  = ["遊俠皮甲", "秘銀鎖甲", "法師星袍", "騎士重鎧", "暗影披風", "龍鱗胸甲", "聖殿戰衣"];
+const ACC_NAMES    = ["紅寶石戒", "精靈護符", "疾風吊墜", "賢者徽章", "暗影指環", "守護者紋章"];
+const MYTHIC_ARTIFACTS = [
+  { slot: "weapon",    name: "【神器】誓約勝利之劍", el: "light", atk: 48, def: 10, hp: 60, special: "每次攻擊25%觸發聖光雙擊" },
+  { slot: "weapon",    name: "【神器】深淵吞噬魔典", el: "dark",  atk: 55, def: 5,  hp: 40, special: "技能傷害+35%且吸血10%" },
+  { slot: "armor",     name: "【神器】不朽鳳凰聖甲", el: "fire",  atk: 12, def: 45, hp: 160, special: "每場戰鬥首次瀕死時以40%血復活" },
+  { slot: "accessory", name: "【神器】時空旅者懷錶", el: "wind",  atk: 20, def: 20, hp: 80, special: "戰鬥每回合機率重置技能冷卻" }
+];
+
+const AFFIX_POOL = [
+  { key: "crit",  label: "暴擊率",   min: 3, max: 12, unit: "%" },
+  { key: "dodge", label: "閃避率",   min: 3, max: 10, unit: "%" },
+  { key: "lifesteal", label: "吸血", min: 3, max: 10, unit: "%" },
+  { key: "goldBonus", label: "掉金加成", min: 8, max: 25, unit: "%" },
+  { key: "str",   label: "力量",     min: 2, max: 9,  unit: "" },
+  { key: "int",   label: "智識",     min: 2, max: 9,  unit: "" },
+  { key: "agi",   label: "敏捷",     min: 2, max: 9,  unit: "" },
+  { key: "vit",   label: "體質",     min: 2, max: 9,  unit: "" }
+];
+
+const TOWER_MONSTERS = [
+  { name: "哥布林斥候", el: "wind",  tier: 1 },
+  { name: "洞窟史萊姆", el: "water", tier: 1 },
+  { name: "骸骨劍士",   el: "dark",  tier: 2 },
+  { name: "灰岩狼人",   el: "earth", tier: 2 },
+  { name: "赤焰蜥蜴人", el: "fire",  tier: 3 },
+  { name: "石像鬼哨兵", el: "earth", tier: 3 },
+  { name: "寒霜女巫",   el: "water", tier: 4 },
+  { name: "墮落聖騎士", el: "dark",  tier: 5 },
+  { name: "黑曜石魔像", el: "earth", tier: 5 },
+  { name: "星界翼龍",   el: "light", tier: 6 },
+  { name: "煉獄炎魔",   el: "fire",  tier: 7 },
+  { name: "虛空劍聖",   el: "dark",  tier: 8 }
+];
+
+const BOSS_NAMES = [
+  "鐵甲食人魔領主", "幽冥死靈公爵", "深紅飛龍・伊格尼斯", "蒼白霜巨人王",
+  "千眼深淵魔導師", "黑曜古龍・莫德雷德", "星辰裁決者・索拉里斯", "虛空皇帝・阿撒托斯"
+];
+
+const DUNGEON_MONSTERS = [
+  "迷霧幽影", "地穴毒蛛", "寶箱擬態怪", "深淵眼魔", "失落騎士殘魂",
+  "結晶魔蠍", "血月吸血鬼", "遠古石魔", "暗影獵犬", "混沌觸手獸", "異界收割者"
+];
+
+const RANDOM_EVENTS = [
+  {
+    id: "fountain", title: "古老精靈泉水", desc: "微光閃爍的泉水在廢墟中流淌，散發著淡淡魔力。",
+    choices: [
+      { label: "飲用泉水（回復50%生命）", fn: "heal50" },
+      { label: "裝瓶並搜尋泉底（隨機獲得金幣或道具）", fn: "lootSmall" }
+    ]
+  },
+  {
+    id: "shrine", title: "被遺忘的古代神壇", desc: "石碑刻著失落神明的禱詞，似乎能以代價換取力量。",
+    choices: [
+      { label: "獻祭 50 金幣祈禱（機率獲得神技或屬性點）", fn: "prayGold" },
+      { label: "默默鞠躬離開（回復少量生命）", fn: "heal20" }
+    ]
+  },
+  {
+    id: "chest", title: "上鎖的秘銀寶箱", desc: "角落裡靜靜放著一只雕花寶箱，但鎖孔似乎暗藏機關。",
+    choices: [
+      { label: "強行撬開（75%獲稀有裝備/金幣，25%觸發陷阱扣血）", fn: "openChest" },
+      { label: "小心繞過", fn: "leave" }
+    ]
+  },
+  {
+    id: "merchant", title: "流浪黑市行商", desc: "披著斗篷的商人壓低聲音：「冒險者，要看看地下流出的貨嗎？」",
+    choices: [
+      { label: "花 80 金幣買神秘裝備", fn: "buyMysteryGear" },
+      { label: "花 40 金幣買 2 顆煙霧彈", fn: "buySmoke" },
+      { label: "婉拒離開", fn: "leave" }
+    ]
+  },
+  {
+    id: "grimoire", title: "浮空古代魔導書", desc: "一本散發星輝的魔導書漂浮在半空，書頁正自動翻動。",
+    choices: [
+      { label: "嘗試領悟其中法術（學會隨機技能，低機率出神技！）", fn: "learnSkill" },
+      { label: "分解魔力水晶（獲得 2 顆強化石）", fn: "getStones" }
+    ]
+  },
+  {
+    id: "campfire", title: "冒險者殘留營火", desc: "餘燼尚溫，周圍沒有魔物氣息，適合喘口氣。",
+    choices: [
+      { label: "紮營休整（生命回滿）", fn: "heal100" },
+      { label: "搜刮遺留補給（獲得藥水或金幣）", fn: "lootSupply" }
+    ]
+  },
+  {
+    id: "portal_event", title: "不穩定的空間裂隙", desc: "一道泛著藍光的傳送門正在緩緩收縮！",
+    choices: [
+      { label: "立刻跳入傳送門（直接安全返回安全屋！）", fn: "safeReturn" },
+      { label: "從裂隙邊緣採集星塵（獲得抽獎券 x1）", fn: "getTicket" }
+    ]
+  }
+];
+
+const CITIZEN_NAMES = ["鐵匠巴爾", "藥師瑪莉", "流浪騎士凱", "秘銀商會長", "精靈旅人", "老獵人托姆", "鍊金學徒"];
+
+/* ==================== 2. STATE MANAGEMENT (STRICT 0 START) ==================== */
+function createInitialState() {
+  return {
+    version: 1,
+    tab: "world", // world | safe | explore | char | market | gacha
+    classId: "paladin",
+    lv: 1,
+    exp: 0,
+    hp: 60,
+    stats: { str: 0, int: 0, agi: 0, vit: 0 },
+    res: {
+      focusPts: 0,
+      movePts: 0,
+      statPts: 0,
+      skillPts: 0,
+      gold: 0,
+      tickets: 0,
+      stones: 0
+    },
+    study: {
+      subject: "統計",
+      phase: "打基礎",
+      totalMin: 0,
+      carrySec: 0,
+      pomodoroCount: 0,
+      bySubject: { "統計": 0, "生管": 0, "英文": 0, "綜合": 0 },
+      recent: []
+    },
+    equip: { weapon: null, armor: null, accessory: null },
+    bag: [],          // Lost on death!
+    bagCap: 12,
+    warehouse: [],    // Safe on death!
+    warehouseCap: 15,
+    skills: [],       // Max 5 skills: { id, lv }
+    companions: [],   // Owned companions: [id, ...]
+    activeComp: null, // Active companion id
+    location: {
+      mode: "safe",   // safe | tower | dungeon
+      towerFloor: 1,
+      maxTowerFloor: 1,
+      towerNode: 0,
+      towerNodesTotal: 3,
+      dungeonDepth: 0,
+      dungeonFwd: 0,
+      dungeonBwd: 0,
+      maxDungeonDepth: 0,
+      choices: [],    // Current generated node options
+      event: null,    // Active event object
+      combat: null    // Active combat object
+    },
+    market: {
+      items: [],
+      refreshCount: 0
+    },
+    logs: ["歡迎來到《蒼穹之塔與無盡深淵》。你的屬性與物資皆從 0 開始，請先前往「安全屋・鍛鍊室」透過專注累積資源吧！"]
+  };
+}
+
+let S = loadState();
+let timerHandle = null;
+let timerMode = "down"; // down | up
+let timerTargetSec = 25 * 60;
+let timerElapsedSec = 0;
+let timerRunning = false;
+let pendingSkillLearn = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) {
+      const init = createInitialState();
+      return init;
+    }
+    const parsed = JSON.parse(raw);
+    const base = createInitialState();
+    return Object.assign(base, parsed, {
+      stats: Object.assign(base.stats, parsed.stats || {}),
+      res: Object.assign(base.res, parsed.res || {}),
+      study: Object.assign(base.study, parsed.study || {}),
+      location: Object.assign(base.location, parsed.location || {}),
+      market: Object.assign(base.market, parsed.market || {})
+    });
+  } catch (e) {
+    return createInitialState();
+  }
+}
+
+function saveState() {
+  // Keep arrays strictly bounded so the game NEVER lags over time
+  if (S.logs.length > 35) S.logs = S.logs.slice(0, 35);
+  if (S.study.recent.length > 40) S.study.recent = S.study.recent.slice(0, 40);
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+  } catch (e) {}
+}
+
+function addLog(msg) {
+  const t = new Date();
+  const ts = `${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`;
+  S.logs.unshift(`[${ts}] ${msg}`);
+  if (S.logs.length > 35) S.logs.length = 35;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+/* ==================== 3. DERIVED STATS & HELPERS ==================== */
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function uid() { return Math.random().toString(36).slice(2, 9); }
+
+function getDerived() {
+  let str = S.stats.str, intel = S.stats.int, agi = S.stats.agi, vit = S.stats.vit;
+  let atk = 6 + S.lv * 2 + str * 2.5;
+  let matk = 6 + S.lv * 2 + intel * 2.8;
+  let def = 3 + S.lv * 1 + vit * 1.8;
+  let maxHp = 60 + (S.lv - 1) * 14 + vit * 12;
+  let crit = 5 + agi * 0.6;
+  let dodge = 3 + agi * 0.5;
+  let lifesteal = 0;
+  let goldBonus = 0;
+  let weaponEl = "earth";
+  let armorEl = "earth";
+
+  ["weapon", "armor", "accessory"].forEach(slot => {
+    const g = S.equip[slot];
+    if (!g) return;
+    const enhMult = 1 + (g.plus || 0) * 0.1;
+    atk += Math.round((g.atk || 0) * enhMult);
+    matk += Math.round((g.atk || 0) * 0.85 * enhMult);
+    def += Math.round((g.def || 0) * enhMult);
+    maxHp += Math.round((g.hp || 0) * enhMult);
+    if (slot === "weapon" && g.el) weaponEl = g.el;
+    if (slot === "armor" && g.el) armorEl = g.el;
+    (g.affixes || []).forEach(a => {
+      if (a.key === "str") { str += a.val; atk += a.val * 2.5; }
+      if (a.key === "int") { intel += a.val; matk += a.val * 2.8; }
+      if (a.key === "agi") { agi += a.val; crit += a.val * 0.6; dodge += a.val * 0.5; }
+      if (a.key === "vit") { vit += a.val; def += a.val * 1.8; maxHp += a.val * 12; }
+      if (a.key === "crit") crit += a.val;
+      if (a.key === "dodge") dodge += a.val;
+      if (a.key === "lifesteal") lifesteal += a.val;
+      if (a.key === "goldBonus") goldBonus += a.val;
+    });
+  });
+
+  if (S.classId === "paladin") { maxHp = Math.round(maxHp * 1.2); def = Math.round(def * 1.2); }
+  if (S.classId === "assassin") { crit += 15; }
+  if (S.classId === "necro") { lifesteal += 12; }
+  if (S.activeComp === "c_bard") { dodge += 8; }
+  if (S.activeComp === "c_alch") { goldBonus += 25; }
+
+  return {
+    atk: Math.round(atk), matk: Math.round(matk), def: Math.round(def),
+    maxHp: Math.round(maxHp), crit: Math.min(75, Math.round(crit)),
+    dodge: Math.min(55, Math.round(dodge)), lifesteal, goldBonus,
+    weaponEl, armorEl
+  };
+}
+
+function expNeeded(lv) { return 80 + lv * 35; }
+
+function gainExp(amount) {
+  S.exp += amount;
+  let leveled = false;
+  while (S.exp >= expNeeded(S.lv)) {
+    S.exp -= expNeeded(S.lv);
+    S.lv++;
+    S.res.statPts += 2;
+    if (S.lv % 2 === 0) S.res.skillPts += 1;
+    leveled = true;
+  }
+  if (leveled) {
+    const d = getDerived();
+    S.hp = d.maxHp;
+    addLog(`🎉 升級至 Lv.${S.lv}！獲得屬性點，生命全滿！`);
+    showToast(`升級至 Lv.${S.lv}！`);
+  }
+}
+
+/* ==================== 4. EQUIPMENT & ITEM GENERATION ==================== */
+function rollRarity(bonusLuck = 0) {
+  const r = Math.random() * 100 - bonusLuck;
+  if (r < 1.2) return "mythic";
+  if (r < 5)   return "legendary";
+  if (r < 15)  return "epic";
+  if (r < 34)  return "rare";
+  if (r < 64)  return "uncommon";
+  return "common";
+}
+
+function generateGear(powerTier = 1, forcedRarity = null) {
+  const rarity = forcedRarity || rollRarity(Math.min(8, powerTier * 0.15));
+  if (rarity === "mythic" && Math.random() < 0.7) {
+    const base = pick(MYTHIC_ARTIFACTS);
+    return {
+      uid: uid(), kind: "gear", slot: base.slot, name: base.name, rarity: "mythic",
+      el: base.el, plus: 0,
+      atk: Math.round(base.atk + powerTier * 1.4),
+      def: Math.round(base.def + powerTier * 1.0),
+      hp: Math.round(base.hp + powerTier * 4),
+      special: base.special,
+      affixes: rollAffixes(3, powerTier)
+    };
+  }
+  const slot = pick(["weapon", "armor", "accessory"]);
+  const R = RARITIES[rarity];
+  const el = pick(EL_KEYS);
+  const scale = (1 + powerTier * 0.18) * R.mult;
+  const namePool = slot === "weapon" ? WEAPON_NAMES : (slot === "armor" ? ARMOR_NAMES : ACC_NAMES);
+  const name = `${ELEMENTS[el].name}之${pick(namePool)}`;
+  return {
+    uid: uid(), kind: "gear", slot, name, rarity, el, plus: 0,
+    atk: slot === "weapon" ? Math.round(10 * scale) : (slot === "accessory" ? Math.round(4 * scale) : 0),
+    def: slot === "armor" ? Math.round(8 * scale) : (slot === "accessory" ? Math.round(3 * scale) : 0),
+    hp:  slot === "armor" ? Math.round(28 * scale) : (slot === "accessory" ? Math.round(18 * scale) : 0),
+    special: "",
+    affixes: rollAffixes(R.affixes, powerTier)
+  };
+}
+
+function rollAffixes(count, tier) {
+  const res = [];
+  const used = new Set();
+  for (let i = 0; i < count; i++) {
+    const a = pick(AFFIX_POOL);
+    if (used.has(a.key)) continue;
+    used.add(a.key);
+    const val = Math.round(rand(a.min, a.max) * (1 + Math.min(2, tier * 0.04)));
+    res.push({ key: a.key, label: a.label, val, unit: a.unit });
+  }
+  return res;
+}
+
+function addItemToStorage(item, preferSafe = false) {
+  const target = (preferSafe || S.location.mode === "safe") ? "warehouse" : "bag";
+  const arr = S[target];
+  const cap = target === "warehouse" ? S.warehouseCap : S.bagCap;
+  if (arr.length >= cap) {
+    const goldVal = item.kind === "gear" ? Math.round(RARITIES[item.rarity].price * 0.4) : 20;
+    S.res.gold += goldVal;
+    addLog(`背包空間已滿，${item.name} 自動折算為 ${goldVal} 金幣。`);
+    return false;
+  }
+  arr.push(item);
+  return true;
+}
+
+function makeConsumableItem(id) {
+  const c = CONSUMABLES.find(x => x.id === id) || CONSUMABLES[0];
+  return { uid: uid(), kind: "consumable", id: c.id, name: c.name, icon: c.icon, desc: c.desc, type: c.type, val: c.val, price: c.price };
+}
+
+/* ==================== 5. FOCUS / STUDY SANCTUARY (ONLY IN SAFE HOUSE) ==================== */
+function formatSec(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+
+function setTimerPreset(min) {
+  if (timerRunning) return;
+  timerMode = "down";
+  timerTargetSec = min * 60;
+  timerElapsedSec = 0;
+  renderMain();
+}
+
+function setStopwatchMode() {
+  if (timerRunning) return;
+  timerMode = "up";
+  timerElapsedSec = 0;
+  renderMain();
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerHandle);
+    timerHandle = null;
+    timerRunning = false;
+  } else {
+    timerRunning = true;
+    timerHandle = setInterval(() => {
+      timerElapsedSec++;
+      const disp = document.getElementById("timer-disp");
+      if (disp) {
+        const show = timerMode === "down" ? Math.max(0, timerTargetSec - timerElapsedSec) : timerElapsedSec;
+        disp.textContent = formatSec(show);
+      }
+      if (timerMode === "down" && timerElapsedSec >= timerTargetSec) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+        timerRunning = false;
+        showToast("專注計時完成！請點擊結算領取專注點");
+        renderMain();
+      }
+    }, 1000);
+  }
+  renderMain();
+}
+
+function resetTimer() {
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+  timerRunning = false;
+  timerElapsedSec = 0;
+  renderMain();
+}
+
+function settleTimer() {
+  const mins = Math.floor(timerElapsedSec / 60);
+  if (mins <= 0) { showToast("目前不足 1 分鐘，請再專注一下或使用手動補登"); return; }
+  resetTimer();
+  grantStudyReward(mins, S.study.subject, S.study.phase);
+}
+
+function manualStudySubmit() {
+  const minEl = document.getElementById("manual-min");
+  const mins = Math.max(1, Math.min(600, parseInt(minEl.value, 10) || 0));
+  if (!mins) return;
+  grantStudyReward(mins, S.study.subject, S.study.phase);
+}
+
+function grantStudyReward(mins, subject, phase) {
+  let mult = 1.0;
+  if (phase === "錯題訂正") mult = 1.2;
+  if (phase === "模考檢討") mult = 1.3;
+  const gainedFocus = Math.max(1, Math.round(mins * mult));
+  const pomodoros = Math.floor(mins / 25);
+  const bonusTickets = pomodoros; // 滿25分額外送抽獎券作為專注加碼
+
+  S.res.focusPts += gainedFocus;
+  if (bonusTickets > 0) S.res.tickets += bonusTickets;
+  S.study.totalMin += mins;
+  S.study.pomodoroCount += pomodoros;
+  S.study.bySubject[subject] = (S.study.bySubject[subject] || 0) + mins;
+  S.study.recent.unshift({ min: mins, subject, phase, pts: gainedFocus, time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) });
+
+  gainExp(mins * 2);
+  addLog(`🔥 完成【${subject}・${phase}】${mins} 分鐘，獲得 ${gainedFocus} 專注點${bonusTickets ? ` + ${bonusTickets} 抽獎券` : ""}！`);
+  showToast(`獲得 ${gainedFocus} 專注點！`);
+  saveState();
+  renderAll();
+}
+
+const EXCHANGE_RATES = [
+  { key: "movePts",  name: "移動點數",   icon: "🥾", cost: 10, give: 1,  desc: "爬塔與探索地下城必備" },
+  { key: "statPts",  name: "自由屬性點", icon: "⚡", cost: 20, give: 1,  desc: "自由分配力/智/敏/體" },
+  { key: "skillPts", name: "技能點數",   icon: "📘", cost: 25, give: 1,  desc: "升級技能或緊急脫離" },
+  { key: "gold",     name: "王國金幣",   icon: "🪙", cost: 10, give: 35, desc: "用於市集交易與擴建" },
+  { key: "stones",   name: "強化石",     icon: "💎", cost: 15, give: 1,  desc: "鍛造強化裝備" },
+  { key: "tickets",  name: "星界抽獎券", icon: "🎟️", cost: 25, give: 1,  desc: "抽取裝備、夥伴或奇遇" }
+];
+
+function exchangeFocus(key, mode) {
+  const r = EXCHANGE_RATES.find(x => x.key === key);
+  if (!r) return;
+  const maxTimes = Math.floor(S.res.focusPts / r.cost);
+  if (maxTimes <= 0) { showToast("專注點不足！"); return; }
+  const times = mode === "all" ? maxTimes : Math.min(mode, maxTimes);
+  S.res.focusPts -= times * r.cost;
+  S.res[key] += times * r.give;
+  addLog(`兌換 ${r.name} +${times * r.give}（消耗 ${times * r.cost} 專注點）。`);
+  showToast(`${r.name} +${times * r.give}`);
+  saveState();
+  renderAll();
+}
+
+/* ==================== 6. TOWER & DUNGEON EXPLORATION ==================== */
+function enterTower() {
+  if (S.location.mode === "dungeon") { showToast("你目前在地下城深處，必須先返回安全屋！"); return; }
+  if (S.location.mode === "safe") {
+    S.location.mode = "tower";
+    S.location.towerNode = 0;
+    S.location.towerNodesTotal = rand(3, 5);
+    S.location.choices = generateTowerChoices();
+    addLog(`踏入蒼穹之塔第 ${S.location.towerFloor} 層（本層共 ${S.location.towerNodesTotal} 個節點）。`);
+  }
+  S.tab = "explore";
+  saveState();
+  renderAll();
+}
+
+function enterDungeon() {
+  if (S.location.mode === "tower") { showToast("你目前在蒼穹之塔內，請先返回安全屋！"); return; }
+  if (S.location.mode === "safe") {
+    S.location.mode = "dungeon";
+    S.location.dungeonDepth = 0;
+    S.location.dungeonFwd = 0;
+    S.location.dungeonBwd = 0;
+    S.location.choices = generateDungeonChoices();
+    addLog("踏入無盡深淵地下城，四周充滿未知魔力與隨機威脅...");
+  }
+  S.tab = "explore";
+  saveState();
+  renderAll();
+}
+
+function generateTowerChoices() {
+  // Always 3 choices in Tower (events or battles)
+  const opts = [];
+  const isBoss = (S.location.towerNode >= S.location.towerNodesTotal - 1);
+  if (isBoss) {
+    opts.push({ type: "boss", title: `守層首領戰 (第 ${S.location.towerFloor} 層)`, desc: "擊敗首領即可登上更高樓層並獲得豐厚獎勵", icon: "👑" });
+    opts.push({ type: "event", title: "樓層秘境事件", desc: "探索首領房前的古老遺跡", icon: "✨" });
+    opts.push({ type: "battle", title: "巡邏魔物小隊", desc: "挑戰魔物獲取經驗與裝備", icon: "⚔️" });
+    return opts;
+  }
+  for (let i = 0; i < 3; i++) {
+    const isBattle = Math.random() < 0.6;
+    if (isBattle) {
+      const m = pick(TOWER_MONSTERS);
+      opts.push({ type: "battle", title: `遭遇：${m.name}`, desc: `屬性：${ELEMENTS[m.el].icon}${ELEMENTS[m.el].name}｜點擊前進交鋒`, icon: "⚔️", monsterHint: m });
+    } else {
+      opts.push({ type: "event", title: "未知奇遇節點", desc: "前方閃爍著神秘微光，可能是寶箱、神壇或行商", icon: "❓" });
+    }
+  }
+  return opts;
+}
+
+function generateDungeonChoices() {
+  // Random 1~3 choices in Dungeon
+  const count = rand(1, 3);
+  const opts = [];
+  for (let i = 0; i < count; i++) {
+    const roll = Math.random();
+    if (roll < 0.12 && S.location.dungeonDepth >= 3) {
+      opts.push({ type: "portal", title: "閃爍的深淵傳送門", desc: "運氣極佳！穿過即可免費安全返回安全屋", icon: "🌀" });
+    } else if (roll < 0.62) {
+      opts.push({ type: "battle", title: "深淵魔物氣息", desc: "強度完全隨機！可能弱如史萊姆，也可能遭遇遠古魔獸", icon: "👹" });
+    } else {
+      opts.push({ type: "event", title: "地下城異象", desc: "未知的古代機關、遺落魔導書或神秘寶庫", icon: "🕯️" });
+    }
+  }
+  return opts;
+}
+
+function chooseExploreNode(idx) {
+  if (S.res.movePts < 1) { showToast("移動點數不足！請至安全屋鍛鍊兌換。"); return; }
+  const opt = S.location.choices[idx];
+  if (!opt) return;
+
+  S.res.movePts -= 1;
+  if (S.location.mode === "tower") {
+    S.location.towerNode++;
+  } else {
+    S.location.dungeonDepth++;
+    S.location.dungeonFwd++;
+    if (S.location.dungeonDepth > S.location.maxDungeonDepth) S.location.maxDungeonDepth = S.location.dungeonDepth;
+  }
+
+  if (opt.type === "portal") {
+    returnToSafeHouse("透過深淵傳送門安全返回了安全屋！");
+    return;
+  }
+  if (opt.type === "event") {
+    const ev = JSON.parse(JSON.stringify(pick(RANDOM_EVENTS)));
+    S.location.event = ev;
+    S.location.choices = [];
+    saveState();
+    renderAll();
+    return;
+  }
+  // Battle or Boss
+  startEncounter(opt.type === "boss", opt.monsterHint || null, false);
+}
+
+/* ==================== 7. TOWER RETURN & DUNGEON MULTI-STEP RETREAT ==================== */
+function towerFreeTeleport() {
+  if (S.location.towerFloor % 5 !== 0) return;
+  returnToSafeHouse(`透過第 ${S.location.towerFloor} 層傳送陣免費返回安全屋！`);
+}
+
+function towerRetreatOneFloor() {
+  if (S.location.towerFloor <= 1) {
+    returnToSafeHouse("走出蒼穹之塔大門，返回安全屋。");
+    return;
+  }
+  if (S.res.movePts < 1) { showToast("移動點不足（後退一層需 1 移動點）"); return; }
+  S.res.movePts -= 1;
+  S.location.towerFloor--;
+  S.location.towerNode = 0;
+  S.location.towerNodesTotal = rand(3, 5);
+  S.location.choices = generateTowerChoices();
+  addLog(`花費 1 移動點後退至第 ${S.location.towerFloor} 層。`);
+  saveState();
+  renderAll();
+}
+
+function skillEmergencyReturn() {
+  if (S.res.skillPts < 1) { showToast("技能點不足（緊急傳送需 1 技能點）"); return; }
+  S.res.skillPts -= 1;
+  returnToSafeHouse("消耗 1 技能點施展緊急空間歸返，回到安全屋！");
+}
+
+function dungeonRetreat(steps) {
+  const depth = S.location.dungeonDepth;
+  if (depth <= 0) {
+    returnToSafeHouse("你已經位於地下城入口，安全回到安全屋。");
+    return;
+  }
+  steps = Math.max(1, Math.min(steps, depth));
+  if (S.res.movePts < steps) { showToast(`移動點不足！需要 ${steps} 點。`); return; }
+
+  S.res.movePts -= steps;
+  const isMulti = steps > 1;
+  let ambushed = false;
+
+  for (let i = 1; i <= steps; i++) {
+    S.location.dungeonDepth--;
+    S.location.dungeonBwd++;
+    if (S.location.dungeonDepth === 0) break;
+    // Encounter probability during retreat
+    const encounterChance = isMulti ? 0.32 : 0.38;
+    if (Math.random() < encounterChance) {
+      ambushed = true;
+      addLog(`撤離途中（剩餘深度 ${S.location.dungeonDepth}）遭遇了魔物攔截！`);
+      // CORE RULE: Multi-step retreat ambush => FORCED DETECTED (no free evasion!)
+      // Single-step retreat ambush => Normal random detection check
+      startEncounter(false, null, isMulti);
+      return;
+    }
+  }
+
+  if (!ambushed) {
+    if (S.location.dungeonDepth <= 0) {
+      returnToSafeHouse(`成功消耗 ${steps} 移動點原路撤回安全屋！`);
+    } else {
+      S.location.choices = generateDungeonChoices();
+      addLog(`安全向出口撤退 ${steps} 步（目前深度 ${S.location.dungeonDepth}，累計前進 ${S.location.dungeonFwd} / 後退 ${S.location.dungeonBwd}）。`);
+      showToast(`撤退 ${steps} 步成功！`);
+      saveState();
+      renderAll();
+    }
+  }
+}
+
+function returnToSafeHouse(msg) {
+  S.location.mode = "safe";
+  S.location.choices = [];
+  S.location.event = null;
+  S.location.combat = null;
+  S.location.dungeonDepth = 0;
+  S.hp = getDerived().maxHp;
+  S.tab = "safe";
+  addLog(`🏠 ${msg}`);
+  showToast("已返回安全屋（生命全滿）");
+  saveState();
+  renderAll();
+}
+
+/* ==================== 8. COMBAT & DETECTION MECHANIC ==================== */
+function startEncounter(isBoss, hint, forceDetected) {
+  const mode = S.location.mode;
+  let name, el, hp, atk, def, rewardGold, rewardExp, tier;
+
+  if (mode === "tower") {
+    const f = S.location.towerFloor;
+    tier = f;
+    el = hint ? hint.el : pick(EL_KEYS);
+    name = isBoss ? `【首領】${BOSS_NAMES[(Math.floor((f - 1) / 5)) % BOSS_NAMES.length]} (F${f})` : (hint ? hint.name : pick(TOWER_MONSTERS).name);
+    const mult = isBoss ? 1.85 : 1.0;
+    hp  = Math.round((40 + f * 22 + Math.pow(f, 1.32) * 3) * mult);
+    atk = Math.round((8 + f * 3.8) * (isBoss ? 1.35 : 1.0));
+    def = Math.round((3 + f * 1.9) * (isBoss ? 1.3 : 1.0));
+    rewardGold = Math.round((18 + f * 9) * (isBoss ? 2.5 : 1.0));
+    rewardExp  = Math.round((25 + f * 12) * (isBoss ? 2.4 : 1.0));
+  } else {
+    // Dungeon: COMPLETELY RANDOM monster & stats!
+    const randTier = rand(1, Math.max(6, S.lv + 12));
+    tier = randTier;
+    el = pick(EL_KEYS);
+    const prefix = randTier > S.lv + 5 ? "【遠古】" : (randTier < S.lv - 2 ? "【幼年】" : "【深淵】");
+    name = prefix + pick(DUNGEON_MONSTERS);
+    hp  = rand(25, 45) + Math.round(randTier * rand(14, 30));
+    atk = rand(6, 12) + Math.round(randTier * rand(2.5, 5.2));
+    def = rand(1, 5) + Math.round(randTier * rand(1.0, 2.8));
+    rewardGold = Math.round(rand(15, 40) + randTier * 11);
+    rewardExp  = Math.round(rand(20, 45) + randTier * 14);
+  }
+
+  const detected = forceDetected ? true : (isBoss ? true : Math.random() < 0.55);
+  const cds = {};
+  S.skills.forEach(sk => { cds[sk.id] = (S.classId === "archmage") ? 0 : 0; });
+
+  S.location.combat = {
+    phase: "detect", // detect | fight
+    detected,
+    forcedDetect: !!forceDetected,
+    isBoss,
+    tier,
+    turn: 1,
+    shieldOnce: false,
+    revivedOnce: false,
+    enemyStun: 0,
+    enemyDefDown: 0,
+    enemyAtkDown: 0,
+    cds,
+    enemy: { name, el, hp, maxHp: hp, atk, def, rewardGold, rewardExp },
+    battleLog: [
+      forceDetected
+        ? `⚠️ 急行撤退驚動了 ${name}！你已被徹底察覺，無法無風險規避！`
+        : (detected ? `👁️ ${name} 已經發現了你！` : `🌿 你悄悄接近了 ${name}，牠尚未察覺你的存在。`)
+    ]
+  };
+  S.location.choices = [];
+  saveState();
+  renderAll();
+}
+
+function combatActionDetect(action) {
+  const c = S.location.combat;
+  if (!c) return;
+  if (action === "evade") {
+    if (c.detected) { showToast("已被察覺，無法無風險逃跑！"); return; }
+    addLog(`🌿 成功避開了 ${c.enemy.name} 的視線。`);
+    finishEncounter(false);
+    return;
+  }
+  if (action === "engage") {
+    c.phase = "fight";
+    if (!c.detected) {
+      // Ambush bonus strike!
+      const d = getDerived();
+      const dmg = Math.max(5, Math.round(d.atk * 0.8));
+      c.enemy.hp = Math.max(0, c.enemy.hp - dmg);
+      c.battleLog.unshift(`⚡ 偷襲成功！開戰先手造成 ${dmg} 點傷害！`);
+      if (c.enemy.hp <= 0) { handleVictory(); return; }
+    } else {
+      c.battleLog.unshift(`⚔️ 拔出武器，正面迎戰 ${c.enemy.name}！`);
+    }
+    saveState();
+    renderAll();
+    return;
+  }
+}
+
+function combatGambleEscape(costType) {
+  const c = S.location.combat;
+  if (!c) return;
+  let chance = 0.52 + (S.classId === "assassin" ? 0.15 : 0) + (S.activeComp === "c_rogue" ? 0.15 : 0);
+
+  if (costType === "move") {
+    if (S.res.movePts < 1) { showToast("移動點不足！"); return; }
+    S.res.movePts -= 1;
+    chance += 0.10;
+  } else if (costType === "gold") {
+    const fee = Math.max(20, c.tier * 6);
+    if (S.res.gold < fee) { showToast(`金幣不足（需要 ${fee}）！`); return; }
+    S.res.gold -= fee;
+    chance += 0.08;
+  } else if (costType === "smoke") {
+    const idx = S.bag.findIndex(x => x.kind === "consumable" && x.type === "escape");
+    if (idx === -1) { showToast("探索包包裡沒有影霧煙霧彈！"); return; }
+    S.bag.splice(idx, 1);
+    chance += 0.35;
+  }
+  chance = Math.min(0.95, chance);
+
+  if (Math.random() < chance) {
+    addLog(`💨 撤離博弈成功（機率 ${Math.round(chance*100)}%），順利甩開 ${c.enemy.name}！`);
+    showToast("成功逃脫！");
+    finishEncounter(false);
+  } else {
+    // Failed escape -> take a hit, player can gamble again or fight!
+    const d = getDerived();
+    const dmg = Math.max(4, Math.round(c.enemy.atk * 100 / (100 + d.def) * 0.85));
+    S.hp = Math.max(0, S.hp - dmg);
+    c.battleLog.unshift(`❌ 撤離失敗（機率 ${Math.round(chance*100)}%）！遭 ${c.enemy.name} 追擊受到 ${dmg} 傷害，可再次付出代價賭逃跑或迎戰！`);
+    if (S.hp <= 0) { handleDefeat(); return; }
+    saveState();
+    renderAll();
+  }
+}
+
+function playerAttack(skillId = null) {
+  const c = S.location.combat;
+  if (!c || c.phase !== "fight") return;
+  const d = getDerived();
+  const e = c.enemy;
+  let logMsg = "";
+
+  if (!skillId) {
+    // Normal Attack
+    let raw = d.atk;
+    if (S.classId === "berserker") {
+      const missingPct = 1 - (S.hp / d.maxHp);
+      raw *= (1 + missingPct * 0.45);
+    }
+    const elInfo = getElementMult(d.weaponEl, e.el);
+    const isCrit = Math.random() * 100 < d.crit;
+    const effDef = Math.max(0, e.def * (1 - c.enemyDefDown));
+    let dmg = Math.max(3, Math.round(raw * elInfo.mult * (isCrit ? 1.6 : 1.0) * (100 / (100 + effDef))));
+    if (S.activeComp === "c_bard") dmg = Math.round(dmg * 1.18);
+    // Mythic sword double hit
+    if (S.equip.weapon && S.equip.weapon.name.includes("誓約勝利之劍") && Math.random() < 0.25) {
+      dmg = Math.round(dmg * 1.75);
+      logMsg += "✨神器雙擊！";
+    }
+    e.hp = Math.max(0, e.hp - dmg);
+    logMsg += `⚔️ 普通攻擊造成 ${dmg} 傷害${isCrit ? "（暴擊！）" : ""}${elInfo.label ? "【" + elInfo.label + "】" : ""}`;
+    if (d.lifesteal > 0) {
+      const heal = Math.max(1, Math.round(dmg * d.lifesteal / 100));
+      S.hp = Math.min(d.maxHp, S.hp + heal);
+    }
+  } else {
+    const owned = S.skills.find(x => x.id === skillId);
+    const sk = SKILL_POOL.find(x => x.id === skillId);
+    if (!owned || !sk) return;
+    if ((c.cds[skillId] || 0) > 0) { showToast("技能冷卻中！"); return; }
+    c.cds[skillId] = sk.cd;
+    const lvMult = 1 + (owned.lv - 1) * 0.18;
+    const elInfo = getElementMult(sk.el, e.el);
+    const effDef = Math.max(0, e.def * (1 - c.enemyDefDown));
+
+    if (sk.type === "god_warp") {
+      returnToSafeHouse("✨ 發動【神技】空間摺疊，瞬間脫離險境回到安全屋！");
+      return;
+    } else if (sk.type === "god_shield") {
+      c.shieldOnce = true;
+      logMsg = "🛡️ 發動【神技】絕對障壁！將無條件完全擋下敵人下一次攻擊！";
+    } else if (sk.type === "god_kill") {
+      if (!c.isBoss) {
+        e.hp = 0;
+        logMsg = "💀 發動【神技】死神之鐮！敵人瞬間化為灰燼（一擊必殺）！";
+      } else {
+        const dmg = Math.round(d.matk * sk.mult * lvMult * elInfo.mult);
+        e.hp = Math.max(0, e.hp - dmg);
+        logMsg = `💀 發動【神技】死神之鐮！對首領造成 ${dmg} 毀滅暗傷！`;
+      }
+    } else if (sk.type === "god_chaos") {
+      const rnd = (0.5 + Math.random() * 6.0);
+      const dmg = Math.max(5, Math.round(d.matk * rnd * lvMult * (100 / (100 + effDef))));
+      e.hp = Math.max(0, e.hp - dmg);
+      logMsg = `🎲 【神技】命運狂骰擲出 ${Math.round(rnd*100)}% 倍率，造成 ${dmg} 傷害！`;
+      if (Math.random() < 0.15) {
+        const selfDmg = Math.round(d.maxHp * 0.15);
+        S.hp = Math.max(1, S.hp - selfDmg);
+        logMsg += `（遭反噬 -${selfDmg} 血）`;
+      }
+    } else if (sk.type === "god_stun") {
+      const dmg = Math.max(5, Math.round(d.matk * sk.mult * lvMult * elInfo.mult));
+      e.hp = Math.max(0, e.hp - dmg);
+      c.enemyStun = 2;
+      logMsg = `⏳ 【神技】星辰停滯造成 ${dmg} 傷害並凍結敵人 2 回合！`;
+    } else if (sk.type === "buff") {
+      const heal = Math.round(d.maxHp * 0.15 * lvMult);
+      S.hp = Math.min(d.maxHp, S.hp + heal);
+      c.shieldOnce = true;
+      logMsg = `🛡️ 施放 ${sk.name}，回復 ${heal} 生命並展開護盾！`;
+    } else {
+      const base = sk.type === "phys" ? d.atk : d.matk;
+      let classBonus = (S.classId === "archmage" ? 1.25 : 1.0);
+      if (S.classId === "paladin" && sk.el === "light") classBonus *= 1.15;
+      if (S.classId === "necro" && sk.el === "dark") classBonus *= 1.20;
+      const dmg = Math.max(5, Math.round(base * sk.mult * lvMult * classBonus * elInfo.mult * (100 / (100 + effDef))));
+      e.hp = Math.max(0, e.hp - dmg);
+      logMsg = `✨ 施放 ${sk.name}(Lv.${owned.lv}) 造成 ${dmg} 傷害${elInfo.label ? "【" + elInfo.label + "】" : ""}！`;
+      if (sk.id === "s_frost") c.enemyAtkDown = 0.15;
+      if (sk.id === "s_smite") S.hp = Math.min(d.maxHp, S.hp + Math.round(d.maxHp * 0.12));
+      if (sk.id === "s_drain") S.hp = Math.min(d.maxHp, S.hp + Math.round(dmg * 0.4));
+    }
+  }
+  c.battleLog.unshift(logMsg);
+
+  // Companion Assist
+  if (e.hp > 0 && S.activeComp) {
+    const comp = COMPANION_POOL.find(x => x.id === S.activeComp);
+    if (comp) {
+      if (comp.id === "c_cleric") {
+        const h = Math.max(3, Math.round(d.maxHp * 0.06));
+        S.hp = Math.min(d.maxHp, S.hp + h);
+        c.battleLog.unshift(`💫 ${comp.name} 施放治癒，回復 ${h} 生命。`);
+      } else if (["c_ranger", "c_pyro", "c_rogue", "c_dragon"].includes(comp.id)) {
+        const cDmg = Math.max(4, Math.round(comp.power + S.lv * 2.2));
+        e.hp = Math.max(0, e.hp - cDmg);
+        if (comp.id === "c_pyro") c.enemyDefDown = 0.15;
+        c.battleLog.unshift(`🤝 ${comp.name} 協力追擊，造成 ${cDmg} 傷害！`);
+      }
+    }
+  }
+
+  if (e.hp <= 0) { handleVictory(); return; }
+
+  // Enemy Turn
+  if (c.enemyStun > 0) {
+    c.enemyStun--;
+    c.battleLog.unshift(`❄️ ${e.name} 被凍結無法行動！`);
+  } else if (c.shieldOnce) {
+    c.shieldOnce = false;
+    c.battleLog.unshift(`🛡️ 絕對護盾完全擋下了 ${e.name} 的攻擊！`);
+  } else if (Math.random() * 100 < d.dodge) {
+    c.battleLog.unshift(`💨 身法靈動！閃避了 ${e.name} 的攻擊！`);
+  } else {
+    const elInfo = getElementMult(e.el, d.armorEl);
+    let eDmg = Math.max(2, Math.round(e.atk * (1 - c.enemyAtkDown) * elInfo.mult * (100 / (100 + d.def))));
+    if (S.activeComp === "c_knight") eDmg = Math.round(eDmg * 0.88);
+    S.hp = Math.max(0, S.hp - eDmg);
+    c.battleLog.unshift(`🩸 ${e.name} 反擊造成 ${eDmg} 傷害${elInfo.label ? "【" + elInfo.label + "】" : ""}！`);
+  }
+
+  // Mythic Armor Revive
+  if (S.hp <= 0 && !c.revivedOnce && S.equip.armor && S.equip.armor.name.includes("不朽鳳凰聖甲")) {
+    c.revivedOnce = true;
+    S.hp = Math.round(d.maxHp * 0.4);
+    c.battleLog.unshift("🔥 【神器】不朽鳳凰聖甲發動！浴火重生回復 40% 生命！");
+  }
+
+  if (S.hp <= 0) { handleDefeat(); return; }
+
+  // Tick Cooldowns
+  c.turn++;
+  const extraCd = (S.classId === "chrono" && c.turn % 3 === 0) ? 1 : 0;
+  const resetWatch = (S.equip.accessory && S.equip.accessory.name.includes("時空旅者懷錶") && Math.random() < 0.18);
+  Object.keys(c.cds).forEach(k => {
+    if (resetWatch) c.cds[k] = 0;
+    else if (c.cds[k] > 0) c.cds[k] = Math.max(0, c.cds[k] - 1 - extraCd);
+  });
+  if (c.battleLog.length > 18) c.battleLog.length = 18;
+  saveState();
+  renderAll();
+}
+
+function useBagItemInCombat(uidStr) {
+  const idx = S.bag.findIndex(x => x.uid === uidStr);
+  if (idx === -1) return;
+  const item = S.bag[idx];
+  const d = getDerived();
+  if (item.type === "heal") {
+    const h = Math.round(d.maxHp * item.val);
+    S.hp = Math.min(d.maxHp, S.hp + h);
+    S.bag.splice(idx, 1);
+    if (S.location.combat) S.location.combat.battleLog.unshift(`🧪 使用 ${item.name}，回復 ${h} 生命！`);
+    showToast(`回復 ${h} 生命`);
+  } else if (item.type === "dmg" && S.location.combat) {
+    const dmg = item.val + S.lv * 8;
+    S.location.combat.enemy.hp = Math.max(0, S.location.combat.enemy.hp - dmg);
+    S.bag.splice(idx, 1);
+    S.location.combat.battleLog.unshift(`💣 投擲 ${item.name}，造成 ${dmg} 無視防禦傷害！`);
+    if (S.location.combat.enemy.hp <= 0) { handleVictory(); return; }
+  } else if (item.type === "return") {
+    S.bag.splice(idx, 1);
+    returnToSafeHouse("📜 撕開歸返傳送卷軸，安全傳送回安全屋！");
+    return;
+  } else if (item.type === "stone") {
+    S.bag.splice(idx, 1);
+    S.res.stones += item.val;
+    showToast("獲得強化石 +1");
+  }
+  saveState();
+  renderAll();
+}
+
+function handleVictory() {
+  const c = S.location.combat;
+  const d = getDerived();
+  const gold = Math.round(c.enemy.rewardGold * (1 + d.goldBonus / 100));
+  S.res.gold += gold;
+  gainExp(c.enemy.rewardExp);
+
+  let lootMsg = `🏆 擊敗 ${c.enemy.name}！獲 ${gold} 金幣、${c.enemy.rewardExp} 經驗`;
+  if (c.isBoss || Math.random() < 0.42) {
+    const gear = generateGear(c.tier, c.isBoss ? (Math.random() < 0.25 ? "legendary" : "epic") : null);
+    addItemToStorage(gear, false);
+    lootMsg += `、掉落【${RARITIES[gear.rarity].name}】${gear.name}`;
+  }
+  if (Math.random() < 0.25) {
+    const cons = makeConsumableItem(pick(["potion_s", "smoke", "bomb"]));
+    addItemToStorage(cons, false);
+  }
+  if (c.isBoss && S.location.mode === "tower") {
+    S.location.towerFloor = Math.min(200, S.location.towerFloor + 1);
+    if (S.location.towerFloor > S.location.maxTowerFloor) S.location.maxTowerFloor = S.location.towerFloor;
+    S.location.towerNode = 0;
+    S.location.towerNodesTotal = rand(3, 5);
+    lootMsg += `！成功晉級至蒼穹之塔第 ${S.location.towerFloor} 層！`;
+  }
+  addLog(lootMsg);
+  showToast("戰鬥勝利！");
+  finishEncounter(true);
+}
+
+function handleDefeat() {
+  const lostCount = S.bag.length;
+  S.bag = []; // CORE RULE: Death loses ALL items in exploration bag, Warehouse is 100% safe!
+  S.location.mode = "safe";
+  S.location.combat = null;
+  S.location.event = null;
+  S.location.choices = [];
+  S.location.dungeonDepth = 0;
+  S.hp = getDerived().maxHp;
+  S.tab = "safe";
+  addLog(`💀 你在冒險中倒下了！探索包包內的 ${lostCount} 件物品全部遺失，但安全屋倉庫與已穿戴裝備完好無損。`);
+  showToast(`冒險倒下！遺失探索包包 ${lostCount} 件物品`);
+  saveState();
+  renderAll();
+}
+
+function finishEncounter() {
+  S.location.combat = null;
+  if (S.location.mode === "tower") S.location.choices = generateTowerChoices();
+  else if (S.location.mode === "dungeon") S.location.choices = generateDungeonChoices();
+  saveState();
+  renderAll();
+}
+
+/* ==================== 9. RANDOM EVENTS & SKILL LEARNING ==================== */
+function resolveEvent(fnName) {
+  const d = getDerived();
+  const tier = S.location.mode === "tower" ? S.location.towerFloor : Math.max(2, S.location.dungeonDepth + 1);
+  if (fnName === "heal50") { S.hp = Math.min(d.maxHp, S.hp + Math.round(d.maxHp * 0.5)); addLog("💧 飲用泉水，回復 50% 生命。"); }
+  else if (fnName === "heal20") { S.hp = Math.min(d.maxHp, S.hp + Math.round(d.maxHp * 0.2)); addLog("🙏 感到一陣平靜，回復 20% 生命。"); }
+  else if (fnName === "heal100") { S.hp = d.maxHp; addLog("🔥 營火休整完畢，生命全滿！"); }
+  else if (fnName === "lootSmall") { const g = rand(25, 60); S.res.gold += g; addLog(`🪙 在泉底拾獲 ${g} 金幣！`); }
+  else if (fnName === "prayGold") {
+    if (S.res.gold < 50) { showToast("金幣不足 50！"); return; }
+    S.res.gold -= 50;
+    if (Math.random() < 0.22) { triggerLearnRandomSkill(true); }
+    else { S.res.statPts += 2; addLog("✨ 神明回應了祈禱，獲得自由屬性點 +2！"); }
+  } else if (fnName === "openChest") {
+    if (Math.random() < 0.75) {
+      const gear = generateGear(tier, Math.random() < 0.35 ? "epic" : "rare");
+      addItemToStorage(gear, false);
+      addLog(`🎁 打開秘銀寶箱！獲得【${RARITIES[gear.rarity].name}】${gear.name}！`);
+    } else {
+      const dmg = Math.round(d.maxHp * 0.2);
+      S.hp = Math.max(1, S.hp - dmg);
+      addLog(`💥 觸發毒針機關！受到 ${dmg} 點傷害。`);
+    }
+  } else if (fnName === "buyMysteryGear") {
+    if (S.res.gold < 80) { showToast("金幣不足 80！"); return; }
+    S.res.gold -= 80;
+    const gear = generateGear(tier + 2);
+    addItemToStorage(gear, false);
+    addLog(`🛒 購入神秘裝備：${gear.name}！`);
+  } else if (fnName === "buySmoke") {
+    if (S.res.gold < 40) { showToast("金幣不足 40！"); return; }
+    S.res.gold -= 40;
+    addItemToStorage(makeConsumableItem("smoke"), false);
+    addItemToStorage(makeConsumableItem("smoke"), false);
+    addLog("💨 購入影霧煙霧彈 x2。");
+  } else if (fnName === "learnSkill") {
+    triggerLearnRandomSkill(false);
+  } else if (fnName === "getStones") {
+    S.res.stones += 2; addLog("💎 獲得強化石 x2。");
+  } else if (fnName === "lootSupply") {
+    addItemToStorage(makeConsumableItem("potion_s"), false);
+    addLog("🧪 拾獲微光生命藥水 x1。");
+  } else if (fnName === "safeReturn") {
+    returnToSafeHouse("🌀 躍入空間裂隙，安全返回安全屋！");
+    return;
+  } else if (fnName === "getTicket") {
+    S.res.tickets += 1; addLog("🎟️ 採集星塵，獲得星界抽獎券 x1！");
+  }
+
+  S.location.event = null;
+  if (S.location.mode === "tower") S.location.choices = generateTowerChoices();
+  else if (S.location.mode === "dungeon") S.location.choices = generateDungeonChoices();
+  saveState();
+  renderAll();
+}
+
+function triggerLearnRandomSkill(highGodChance) {
+  const isGod = Math.random() < (highGodChance ? 0.25 : 0.10);
+  const pool = SKILL_POOL.filter(s => isGod ? s.rarity === "mythic" : s.rarity !== "mythic");
+  const sk = pick(pool);
+  const existing = S.skills.find(x => x.id === sk.id);
+  if (existing) {
+    existing.lv++;
+    addLog(`📘 再次領悟【${sk.name}】，技能等級提升至 Lv.${existing.lv}！`);
+    showToast(`${sk.name} 升至 Lv.${existing.lv}！`);
+    return;
+  }
+  if (S.skills.length < 5) {
+    S.skills.push({ id: sk.id, lv: 1 });
+    addLog(`✨ 學會新技能：【${sk.name}】！`);
+    showToast(`學會 ${sk.name}！`);
+  } else {
+    pendingSkillLearn = sk;
+    openSkillReplaceModal(sk);
+  }
+}
+
+function replaceSkillSlot(slotIdx) {
+  if (!pendingSkillLearn) return;
+  const old = SKILL_POOL.find(x => x.id === S.skills[slotIdx].id);
+  S.skills[slotIdx] = { id: pendingSkillLearn.id, lv: 1 };
+  addLog(`📘 以【${pendingSkillLearn.name}】替換了原本的【${old.name}】。`);
+  pendingSkillLearn = null;
+  closeModal();
+  saveState();
+  renderAll();
+}
+
+function upgradeSkill(idx) {
+  const s = S.skills[idx];
+  if (!s) return;
+  if (S.res.skillPts < 1) { showToast("技能點不足！"); return; }
+  S.res.skillPts -= 1;
+  s.lv++;
+  const info = SKILL_POOL.find(x => x.id === s.id);
+  addLog(`⬆️ 【${info.name}】升級至 Lv.${s.lv}！`);
+  saveState();
+  renderAll();
+}
+
+/* ==================== 10. MARKET & GACHA & INVENTORY ==================== */
+function refreshMarket(free = false) {
+  if (!free) {
+    if (S.res.gold < 25) { showToast("刷新市集需要 25 金幣！"); return; }
+    S.res.gold -= 25;
+  }
+  const items = [];
+  const tier = Math.max(1, S.location.maxTowerFloor);
+  for (let i = 0; i < 3; i++) {
+    const g = generateGear(tier);
+    items.push({ seller: pick(CITIZEN_NAMES), item: g, price: Math.round(RARITIES[g.rarity].price * (0.85 + Math.random() * 0.35)), sold: false });
+  }
+  for (let i = 0; i < 3; i++) {
+    const c = makeConsumableItem(pick(CONSUMABLES).id);
+    items.push({ seller: pick(CITIZEN_NAMES), item: c, price: c.price, sold: false });
+  }
+  S.market.items = items;
+  S.market.refreshCount++;
+  saveState();
+  renderAll();
+}
+
+function buyMarketItem(idx) {
+  const entry = S.market.items[idx];
+  if (!entry || entry.sold) return;
+  if (S.res.gold < entry.price) { showToast("金幣不足！"); return; }
+  S.res.gold -= entry.price;
+  entry.sold = true;
+  addItemToStorage(entry.item, true);
+  addLog(`🛒 向 ${entry.seller} 購入【${entry.item.name}】（存入安全屋倉庫）。`);
+  showToast(`購入 ${entry.item.name}！`);
+  saveState();
+  renderAll();
+}
+
+function pullGacha(poolType) {
+  if (S.res.tickets < 1) { showToast("星界抽獎券不足！請至鍛鍊室兌換。"); return; }
+  S.res.tickets -= 1;
+  const tier = Math.max(2, S.location.maxTowerFloor + 2);
+
+  if (poolType === "gear") {
+    const gear = generateGear(tier, rollRarity(14));
+    addItemToStorage(gear, true);
+    addLog(`🎰 裝備祈願抽中【${RARITIES[gear.rarity].name}】${gear.name}（已存入倉庫）！`);
+    showToast(`抽中 ${gear.name}！`);
+  } else if (poolType === "companion") {
+    const comp = pick(COMPANION_POOL);
+    if (S.companions.includes(comp.id)) {
+      S.res.gold += 120;
+      addLog(`🤝 再次召喚 ${comp.name}，化作羈絆金幣 +120！`);
+      showToast("重複夥伴，轉為 120 金幣");
+    } else {
+      S.companions.push(comp.id);
+      if (!S.activeComp) S.activeComp = comp.id;
+      addLog(`🌟 夥伴契約達成！招募了【${comp.role}】${comp.name}！`);
+      showToast(`招募夥伴：${comp.name}！`);
+    }
+  } else if (poolType === "fate") {
+    const roll = Math.random();
+    if (roll < 0.25) { triggerLearnRandomSkill(true); }
+    else if (roll < 0.55) { const g = rand(100, 260); S.res.gold += g; addLog(`🎁 命運盲盒開出金幣 +${g}！`); showToast(`開出 ${g} 金幣`); }
+    else if (roll < 0.80) { S.res.stones += 3; addLog("💎 命運盲盒開出強化石 x3！"); showToast("強化石 x3"); }
+    else { S.res.statPts += 3; addLog("⚡ 命運盲盒賜予自由屬性點 +3！"); showToast("自由屬性點 +3"); }
+  }
+  saveState();
+  renderAll();
+}
+
+function equipFromStorage(source, uidStr) {
+  const arr = S[source];
+  const idx = arr.findIndex(x => x.uid === uidStr);
+  if (idx === -1) return;
+  const item = arr[idx];
+  if (item.kind !== "gear") return;
+  const prev = S.equip[item.slot];
+  S.equip[item.slot] = item;
+  arr.splice(idx, 1);
+  if (prev) arr.push(prev);
+  showToast(`已裝備 ${item.name}`);
+  saveState();
+  renderAll();
+}
+
+function moveStorage(from, uidStr) {
+  if (S.location.mode !== "safe") { showToast("只有在安全屋才能存取倉庫！"); return; }
+  const to = from === "bag" ? "warehouse" : "bag";
+  const cap = to === "warehouse" ? S.warehouseCap : S.bagCap;
+  if (S[to].length >= cap) { showToast(to === "warehouse" ? "倉庫已滿！" : "探索包包已滿！"); return; }
+  const idx = S[from].findIndex(x => x.uid === uidStr);
+  if (idx === -1) return;
+  const [it] = S[from].splice(idx, 1);
+  S[to].push(it);
+  saveState();
+  renderAll();
+}
+
+function sellItem(source, uidStr) {
+  const idx = S[source].findIndex(x => x.uid === uidStr);
+  if (idx === -1) return;
+  const it = S[source][idx];
+  const val = it.kind === "gear" ? Math.round(RARITIES[it.rarity].price * 0.5) : Math.round((it.price || 30) * 0.5);
+  S[source].splice(idx, 1);
+  S.res.gold += val;
+  showToast(`售出 ${it.name}，獲得 ${val} 金幣`);
+  saveState();
+  renderAll();
+}
+
+function enhanceEquipped(slot) {
+  const g = S.equip[slot];
+  if (!g) return;
+  if ((g.plus || 0) >= 10) { showToast("已達最高強化 +10！"); return; }
+  const needStones = g.plus < 3 ? 1 : (g.plus < 6 ? 2 : 3);
+  const needGold = (g.plus + 1) * 25;
+  if (S.res.stones < needStones || S.res.gold < needGold) {
+    showToast(`需要 ${needStones} 強化石與 ${needGold} 金幣`);
+    return;
+  }
+  S.res.stones -= needStones;
+  S.res.gold -= needGold;
+  const rate = g.plus < 3 ? 1.0 : (g.plus < 6 ? 0.8 : 0.6);
+  if (Math.random() < rate) {
+    g.plus = (g.plus || 0) + 1;
+    addLog(`🔨 鍛造成功！${g.name} 強化至 +${g.plus}！`);
+    showToast(`強化成功 +${g.plus}！`);
+  } else {
+    addLog(`💨 鍛造失敗（裝備未降級），消耗了材料。`);
+    showToast("強化失敗，裝備未損壞");
+  }
+  saveState();
+  renderAll();
+}
+
+function upgradeWarehouse() {
+  const cost = S.warehouseCap * 10;
+  if (S.res.gold < cost) { showToast(`擴建倉庫需要 ${cost} 金幣`); return; }
+  S.res.gold -= cost;
+  S.warehouseCap += 5;
+  addLog(`📦 安全屋倉庫擴建至 ${S.warehouseCap} 格！`);
+  saveState();
+  renderAll();
+}
+
+function allocateStat(key) {
+  if (S.res.statPts < 1) { showToast("沒有剩餘自由屬性點"); return; }
+  S.res.statPts -= 1;
+  S.stats[key] += 1;
+  if (key === "vit") S.hp += 12;
+  saveState();
+  renderAll();
+}
+
+/* ==================== 11. MODALS (SETTINGS / SAVE / SKILL REPLACE) ==================== */
+function openSettingsModal() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  document.getElementById("modal-root").innerHTML = `
+  <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div class="card-title"><span>⚙️ 存檔管理與系統設定</span><button class="btn-sm" onclick="closeModal()">關閉</button></div>
+      <p class="muted">本遊戲完全獨立運行於本機瀏覽器，每次操作自動存檔。若要換電腦或手機遊玩，可複製下方存檔碼匯入。</p>
+      <div style="margin:8px 0;">
+        <button class="btn-gold btn-sm" onclick="copySaveCode()">📋 複製存檔碼</button>
+        <button class="btn-cyan btn-sm" onclick="grantStarterPack()">🎁 領取測試補給包(體驗用)</button>
+        <button class="btn-red btn-sm" onclick="hardReset()">🗑️ 重置所有紀錄(歸零)</button>
+      </div>
+      <textarea id="save-code-box" style="width:100%;height:90px;background:#0b0e14;color:#94a3b8;border:1px solid var(--border);border-radius:6px;padding:6px;font-size:11px;">${code}</textarea>
+      <div style="margin-top:8px;display:flex;gap:6px;">
+        <button class="btn-green btn-sm" onclick="importSaveCode()">📥 匯入上方存檔碼</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function openSkillReplaceModal(sk) {
+  let rows = S.skills.map((s, i) => {
+    const info = SKILL_POOL.find(x => x.id === s.id);
+    return `<div class="item-row">
+      <div><strong>${info.name}</strong> (Lv.${s.lv}) <span class="muted">${info.desc}</span></div>
+      <button class="btn-red btn-sm" onclick="replaceSkillSlot(${i})">替換此格</button>
+    </div>`;
+  }).join("");
+  document.getElementById("modal-root").innerHTML = `
+  <div class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-title"><span>📘 技能欄已滿 (5/5)</span><button class="btn-sm" onclick="pendingSkillLearn=null;closeModal()">放棄學習</button></div>
+      <p>領悟了新技能：<strong class="${RARITIES[sk.rarity].cls}">${sk.name}</strong>（${sk.desc}）。請選擇要替換的舊技能：</p>
+      ${rows}
+    </div>
+  </div>`;
+}
+
+function closeModal() { document.getElementById("modal-root").innerHTML = ""; }
+
+function copySaveCode() {
+  const box = document.getElementById("save-code-box");
+  box.select();
+  navigator.clipboard ? navigator.clipboard.writeText(box.value) : document.execCommand("copy");
+  showToast("存檔碼已複製！");
+}
+
+function importSaveCode() {
+  try {
+    const val = document.getElementById("save-code-box").value.trim();
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(val))));
+    S = Object.assign(createInitialState(), parsed);
+    saveState();
+    closeModal();
+    showToast("存檔匯入成功！");
+    renderAll();
+  } catch (e) {
+    showToast("存檔碼格式錯誤！");
+  }
+}
+
+function grantStarterPack() {
+  S.res.focusPts += 150;
+  S.res.movePts += 15;
+  S.res.statPts += 8;
+  S.res.skillPts += 3;
+  S.res.gold += 300;
+  S.res.tickets += 3;
+  S.res.stones += 4;
+  addLog("🎁 已領取體驗補給包，可直接測試高塔、地下城與抽獎！");
+  closeModal();
+  saveState();
+  renderAll();
+}
+
+function hardReset() {
+  if (!confirm("確定要清空所有紀錄並從 0 重新開始嗎？")) return;
+  localStorage.removeItem(SAVE_KEY);
+  S = createInitialState();
+  refreshMarket(true);
+  closeModal();
+  renderAll();
+}
+
+function clearLogs() { S.logs = ["日誌已清空。"]; saveState(); renderLogs(); }
+
+/* ==================== 12. RENDERING (LIGHTWEIGHT, ZERO LAG) ==================== */
+function renderAll() {
+  renderTopbar();
+  renderNav();
+  renderMain();
+  renderLogs();
+}
+
+function renderTopbar() {
+  const d = getDerived();
+  const cls = PLAYER_CLASSES.find(x => x.id === S.classId) || PLAYER_CLASSES[0];
+  const locText = S.location.mode === "safe" ? "🏠 安全屋" :
+                  (S.location.mode === "tower" ? `🗼 蒼穹之塔 ${S.location.towerFloor}F` : `🕳️ 深淵地下城 深度 ${S.location.dungeonDepth}`);
+  const hpPct = Math.max(0, Math.min(100, Math.round(S.hp / d.maxHp * 100)));
+  const expPct = Math.max(0, Math.min(100, Math.round(S.exp / expNeeded(S.lv) * 100)));
+
+  document.getElementById("topbar").innerHTML = `
+    <div class="top-row">
+      <div>
+        <span class="brand">⚔️ 蒼穹之塔與無盡深淵</span>
+        <span class="tag" style="margin-left:6px;">${cls.icon} ${cls.name} Lv.${S.lv}</span>
+        <span class="tag" style="margin-left:4px;">${locText}</span>
+      </div>
+      <button class="btn-sm" onclick="openSettingsModal()">💾 存檔 / 設定</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;"><span>❤️ 生命</span><span>${S.hp} / ${d.maxHp}</span></div>
+        <div class="hp-bar-wrap"><div class="hp-bar-fill" style="width:${hpPct}%"></div></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;"><span>✨ 經驗</span><span>${S.exp} / ${expNeeded(S.lv)}</span></div>
+        <div class="hp-bar-wrap"><div class="exp-bar-fill" style="width:${expPct}%"></div></div>
+      </div>
+    </div>
+    <div class="res-bar">
+      <span class="pill">🔥 專注點 <b>${S.res.focusPts}</b></span>
+      <span class="pill">🥾 移動點 <b>${S.res.movePts}</b></span>
+      <span class="pill">⚡ 屬性點 <b>${S.res.statPts}</b></span>
+      <span class="pill">📘 技能點 <b>${S.res.skillPts}</b></span>
+      <span class="pill">🪙 金幣 <b>${S.res.gold}</b></span>
+      <span class="pill">💎 強化石 <b>${S.res.stones}</b></span>
+      <span class="pill">🎟️ 抽獎券 <b>${S.res.tickets}</b></span>
+    </div>`;
+}
+
+function renderNav() {
+  const tabs = [
+    { id: "world",   ico: "🗺️", name: "世界地圖" },
+    { id: "safe",    ico: "🏠", name: "安全屋鍛鍊" },
+    { id: "explore", ico: "⚔️", name: "冒險探索" },
+    { id: "char",    ico: "🎒", name: "角色與背包" },
+    { id: "market",  ico: "⚖️", name: "市集與祭壇" }
+  ];
+  document.getElementById("nav-tabs").innerHTML = tabs.map(t =>
+    `<button class="nav-btn ${S.tab === t.id ? "active" : ""}" onclick="S.tab='${t.id}';renderAll()">
+      <span class="ico">${t.ico}</span><span>${t.name}</span>
+    </button>`
+  ).join("");
+}
+
+function renderLogs() {
+  document.getElementById("log-box").innerHTML = S.logs.map(l => `<div class="log-line">${l}</div>`).join("");
+}
+
+function renderMain() {
+  const el = document.getElementById("main-view");
+  if (S.tab === "world") el.innerHTML = viewWorld();
+  else if (S.tab === "safe") el.innerHTML = viewSafeHouse();
+  else if (S.tab === "explore") el.innerHTML = viewExplore();
+  else if (S.tab === "char") el.innerHTML = viewCharacter();
+  else if (S.tab === "market") el.innerHTML = viewMarketGacha();
+}
+
+function viewWorld() {
+  return `
+  <div class="card">
+    <div class="card-title"><span>🗺️ 艾瑟利亞大陸 — 五大區域</span><span class="muted">點擊任意區域前往</span></div>
+    <div class="world-map">
+      <div class="hub-box hub-tower" onclick="enterTower()">
+        <div class="hub-title" style="color:#60a5fa;">🗼 蒼穹之塔 (1F ~ 200F)</div>
+        <div class="hub-sub">主線高塔｜最高抵達 ${S.location.maxTowerFloor}F<br>越往上魔物越強，5/0層設傳送陣</div>
+      </div>
+      <div class="hub-box hub-market" onclick="S.tab='market';renderAll()">
+        <div class="hub-title" style="color:#34d399;">⚖️ 王都自由市集</div>
+        <div class="hub-sub">市民隨機擺攤<br>定期更新貨物</div>
+      </div>
+      <div class="hub-box hub-safe" onclick="S.tab='safe';renderAll()">
+        <div class="hub-title" style="color:var(--gold);">🏠 安全屋 ＋ 鍛鍊室</div>
+        <div class="hub-sub">專注鍛鍊兌換資源<br>安全倉庫 (${S.warehouse.length}/${S.warehouseCap})</div>
+      </div>
+      <div class="hub-box hub-gacha" onclick="S.tab='market';renderAll()">
+        <div class="hub-title" style="color:#c084fc;">🌟 星界抽獎殿堂</div>
+        <div class="hub-sub">神器裝備・夥伴契約<br>命運奇遇盲盒</div>
+      </div>
+      <div class="hub-box hub-dungeon" onclick="enterDungeon()">
+        <div class="hub-title" style="color:#f87171;">🕳️ 無盡深淵地下城</div>
+        <div class="hub-sub">無邊界隨機深淵｜最深紀錄 ${S.location.maxDungeonDepth} 層<br>事件與魔物強度全隨機，撤離需步步為營</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>⚡ 元素屬性相剋表</span></div>
+    <div class="muted">
+      <span class="tag el-fire">🔥火</span> 剋 <span class="tag el-wind">🌪️風</span> 剋 <span class="tag el-earth">🪨地</span> 剋 <span class="tag el-water">💧水</span> 剋 <span class="tag el-fire">🔥火</span>（克制傷 +35% / 被克 -25%）<br>
+      <span class="tag el-light">✨光</span> 與 <span class="tag el-dark">🌑暗</span> 互相克制（傷害 +35%）。
+    </div>
+  </div>`;
+}
+
+function viewSafeHouse() {
+  const showSec = timerMode === "down" ? Math.max(0, timerTargetSec - timerElapsedSec) : timerElapsedSec;
+  const subjects = ["統計", "生管", "英文", "綜合"];
+  const phases = ["打基礎", "觀念複習", "刷題", "錯題訂正", "模考檢討"];
+
+  const exRows = EXCHANGE_RATES.map(r => {
+    const can1 = S.res.focusPts >= r.cost;
+    return `<div class="item-row">
+      <div><strong>${r.icon} ${r.name}</strong> <span class="muted">(${r.cost} 專注點 → +${r.give})</span><div class="muted">${r.desc}</div></div>
+      <div style="display:flex;gap:5px;">
+        <button class="btn-sm" ${can1 ? "" : "disabled"} onclick="exchangeFocus('${r.key}', 1)">換 1 次</button>
+        <button class="btn-gold btn-sm" ${can1 ? "" : "disabled"} onclick="exchangeFocus('${r.key}', 'all')">全換</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  return `
+  <div class="card">
+    <div class="card-title"><span>🕯️ 安全屋・專注鍛鍊室</span><span class="muted">生涯累積 ${S.study.totalMin} 分鐘</span></div>
+    <div class="muted" style="margin-bottom:6px;">只有此處與現實讀書連結；獲得的「專注點」可自由兌換成冒險所需的任何資源。</div>
+
+    <div class="grid-2" style="background:#0f141e;padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px;">
+      <div>
+        <div class="muted">科目（純記錄）</div>
+        <div class="chip-group">
+          ${subjects.map(sub => `<button class="chip ${S.study.subject===sub?'active':''}" onclick="S.study.subject='${sub}';saveState();renderMain()">${sub}</button>`).join("")}
+        </div>
+      </div>
+      <div>
+        <div class="muted">階段（錯題+20% / 模考+30%）</div>
+        <div class="chip-group">
+          ${phases.map(ph => `<button class="chip ${S.study.phase===ph?'active':''}" onclick="S.study.phase='${ph}';saveState();renderMain()">${ph}</button>`).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="timer-display" id="timer-disp">${formatSec(showSec)}</div>
+    <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      <button class="btn-sm" onclick="setTimerPreset(15)">15分</button>
+      <button class="btn-sm" onclick="setTimerPreset(25)">25分</button>
+      <button class="btn-sm" onclick="setTimerPreset(50)">50分</button>
+      <button class="btn-sm" onclick="setStopwatchMode()">正計時</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;">
+      <button class="${timerRunning ? 'btn-red' : 'btn-gold'}" onclick="toggleTimer()">${timerRunning ? '⏸ 暫停' : '▶ 開始專注'}</button>
+      <button class="btn-green" onclick="settleTimer()">✅ 結束並結算</button>
+      <button onclick="resetTimer()">重置</button>
+    </div>
+
+    <div class="divider"></div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="muted">✍️ 手動補登分鐘數：</span>
+      <input type="number" id="manual-min" value="25" min="1" max="600" style="width:80px;">
+      <button class="btn-cyan btn-sm" onclick="manualStudySubmit()">立即結算</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>🔄 自由資源兌換所</span><span style="color:var(--gold);">可用專注點：${S.res.focusPts}</span></div>
+    ${exRows}
+  </div>`;
+}
+
+function viewExplore() {
+  if (S.location.mode === "safe") {
+    return `<div class="card" style="text-align:center;padding:24px;">
+      <div style="font-size:28px;margin-bottom:8px;">🧭</div>
+      <div style="font-weight:700;margin-bottom:6px;">你目前正在安全屋休整</div>
+      <div class="muted" style="margin-bottom:14px;">選擇前往蒼穹之塔挑戰主線，或潛入深淵地下城碰運氣！</div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn-cyan" onclick="enterTower()">🗼 進入蒼穹之塔 (${S.location.towerFloor}F)</button>
+        <button class="btn-red" onclick="enterDungeon()">🕳️ 潛入無盡地下城</button>
+      </div>
+    </div>`;
+  }
+
+  // Active Combat
+  if (S.location.combat) return viewCombat();
+
+  // Active Event
+  if (S.location.event) {
+    const ev = S.location.event;
+    return `<div class="card">
+      <div class="card-title"><span>✨ 隨機事件：${ev.title}</span></div>
+      <p>${ev.desc}</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${ev.choices.map(ch => `<button class="btn-gold" style="text-align:left;" onclick="resolveEvent('${ch.fn}')">▶ ${ch.label}</button>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  // Tower Exploration
+  if (S.location.mode === "tower") {
+    const f = S.location.towerFloor;
+    const hasPortal = (f % 5 === 0);
+    return `
+    <div class="card">
+      <div class="card-title">
+        <span>🗼 蒼穹之塔 — 第 ${f} 層 (節點 ${S.location.towerNode}/${S.location.towerNodesTotal})</span>
+        <span class="tag">移動點：${S.res.movePts}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+        ${hasPortal ? `<button class="btn-green btn-sm" onclick="towerFreeTeleport()">🌀 本層傳送陣（免費回安全屋）</button>` : `<span class="muted">※ 每逢尾數 5、0 層開啟免費傳送陣</span>`}
+        <button class="btn-sm" onclick="towerRetreatOneFloor()">⬅ 後退一層 (1移動點)</button>
+        <button class="btn-purple btn-sm" onclick="skillEmergencyReturn()">✨ 緊急歸返 (1技能點)</button>
+      </div>
+      <div class="grid-3">
+        ${S.location.choices.map((opt, i) => `
+          <div class="node-card" onclick="chooseExploreNode(${i})">
+            <div style="font-size:20px;">${opt.icon}</div>
+            <div style="font-weight:700;">${opt.title}</div>
+            <div class="muted">${opt.desc}</div>
+            <div style="margin-top:auto;padding-top:6px;font-size:11px;color:var(--gold);">消耗 1 移動點前進 →</div>
+          </div>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  // Dungeon Exploration
+  const depth = S.location.dungeonDepth;
+  const maxStep = Math.min(depth, S.res.movePts);
+  return `
+  <div class="card">
+    <div class="card-title">
+      <span>🕳️ 無盡深淵地下城 — 當前深度 ${depth}</span>
+      <span class="tag">前進 ${S.location.dungeonFwd} / 後退 ${S.location.dungeonBwd}</span>
+    </div>
+    <div class="muted" style="margin-bottom:10px;">
+      地下城沒有邊界，事件與魔物強度完全隨機。想回家可尋找隨機傳送門，或消耗移動點原路撤離。
+    </div>
+
+    <div style="background:#1c1418;border:1px solid #5c2832;border-radius:8px;padding:10px;margin-bottom:12px;">
+      <div style="font-weight:700;color:#fca5a5;margin-bottom:6px;">🏃 地下城撤離策略（距入口 ${depth} 格）</div>
+      <div class="muted" style="margin-bottom:8px;">
+        • 一次移動 <b>1 格</b>遇怪：可判定是否被察覺，未察覺可零風險規避。<br>
+        • 一次移動 <b>多格</b>遇怪：必定驚動魔物（強制察覺），只能交戰或付資源逃跑！
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button class="btn-sm" onclick="dungeonRetreat(1)" ${depth===0?'':' '}>小心撤退 1 格 (1移動點)</button>
+        ${depth > 1 ? `
+          <input type="number" id="retreat-steps" value="${Math.min(depth, Math.max(2, maxStep))}" min="2" max="${depth}" style="width:65px;">
+          <button class="btn-red btn-sm" onclick="dungeonRetreat(parseInt(document.getElementById('retreat-steps').value,10)||2)">急行撤離多格</button>
+        ` : ""}
+        <button class="btn-purple btn-sm" onclick="skillEmergencyReturn()">✨ 緊急歸返 (1技能點)</button>
+      </div>
+    </div>
+
+    <div class="grid-${S.location.choices.length}">
+      ${S.location.choices.map((opt, i) => `
+        <div class="node-card" onclick="chooseExploreNode(${i})">
+          <div style="font-size:20px;">${opt.icon}</div>
+          <div style="font-weight:700;">${opt.title}</div>
+          <div class="muted">${opt.desc}</div>
+          <div style="margin-top:auto;padding-top:6px;font-size:11px;color:#f87171;">消耗 1 移動點深入 →</div>
+        </div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function viewCombat() {
+  const c = S.location.combat;
+  const e = c.enemy;
+  const el = ELEMENTS[e.el];
+  const ePct = Math.max(0, Math.round(e.hp / e.maxHp * 100));
+  const fee = Math.max(20, c.tier * 6);
+  const smokeCount = S.bag.filter(x => x.kind === "consumable" && x.type === "escape").length;
+
+  let actionArea = "";
+  if (c.phase === "detect") {
+    if (!c.detected) {
+      actionArea = `
+      <div style="background:#102218;border:1px solid #16a34a;padding:10px;border-radius:8px;margin-bottom:10px;">
+        <div style="font-weight:700;color:#4ade80;">🌿 未被察覺！</div>
+        <div class="muted">魔物還沒發現你，你可以發動偷襲（開戰先手傷害），或零風險直接撤離。</div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn-gold" onclick="combatActionDetect('engage')">⚡ 主動偷襲交戰</button>
+          <button class="btn-green" onclick="combatActionDetect('evade')">🌿 零風險規避逃跑</button>
+        </div>
+      </div>`;
+    } else {
+      actionArea = `
+      <div style="background:#261316;border:1px solid #dc2626;padding:10px;border-radius:8px;margin-bottom:10px;">
+        <div style="font-weight:700;color:#f87171;">👁️ 你已被魔物察覺！${c.forcedDetect ? "（急行撤退驚動敵人）" : ""}</div>
+        <div class="muted">無法無風險逃跑！你可以正面交戰，或付出資源賭機率逃離（失敗會挨打，可再賭一次）。</div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn-red" onclick="combatActionDetect('engage')">⚔️ 正面交戰</button>
+          <button class="btn-sm" onclick="combatGambleEscape('move')">🥾 付 1 移動點賭逃跑</button>
+          <button class="btn-sm" onclick="combatGambleEscape('gold')">🪙 丟 ${fee} 金幣賭逃跑</button>
+          <button class="btn-cyan btn-sm" ${smokeCount>0?"":"disabled"} onclick="combatGambleEscape('smoke')">💨 影霧煙霧彈(${smokeCount})高機率逃跑</button>
+        </div>
+      </div>`;
+    }
+  } else {
+    const skillBtns = S.skills.map(s => {
+      const info = SKILL_POOL.find(x => x.id === s.id);
+      const cd = c.cds[s.id] || 0;
+      return `<button class="${info.rarity==='mythic'?'btn-purple':'btn-cyan'} btn-sm" ${cd>0?'disabled':''} onclick="playerAttack('${s.id}')">
+        ${ELEMENTS[info.el].icon} ${info.name} Lv.${s.lv} ${cd>0?`(CD:${cd})`:''}
+      </button>`;
+    }).join("");
+
+    const bagItems = S.bag.filter(x => x.kind === "consumable" && ["heal","dmg","return"].includes(x.type));
+    const itemBtns = bagItems.map(it => `<button class="btn-sm" onclick="useBagItemInCombat('${it.uid}')">${it.icon} ${it.name}</button>`).join("");
+
+    actionArea = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+      <button class="btn-gold" onclick="playerAttack(null)">⚔️ 普通攻擊</button>
+      ${skillBtns || `<span class="muted" style="align-self:center;">（尚無技能，可透過事件或抽獎習得）</span>`}
+    </div>
+    ${itemBtns ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">${itemBtns}</div>` : ""}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn-sm" onclick="combatGambleEscape('move')">🥾 付1移動點撤退</button>
+      <button class="btn-sm" ${smokeCount>0?"":"disabled"} onclick="combatGambleEscape('smoke')">💨 煙霧彈撤退(${smokeCount})</button>
+    </div>`;
+  }
+
+  return `
+  <div class="card">
+    <div class="card-title">
+      <span>⚔️ 戰鬥遭遇：${e.name} <span class="tag ${el.cls}">${el.icon}${el.name}</span></span>
+      <span class="muted">第 ${c.turn} 回合</span>
+    </div>
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;">
+        <span>敵方生命：${e.hp} / ${e.maxHp}</span>
+        <span>攻 ${e.atk} ｜ 防 ${e.def}</span>
+      </div>
+      <div class="hp-bar-wrap" style="height:10px;"><div class="hp-bar-fill" style="width:${ePct}%"></div></div>
+    </div>
+    ${actionArea}
+    <div class="log-box" style="margin-top:10px;max-height:130px;">
+      ${c.battleLog.map(l => `<div class="log-line">${l}</div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function viewCharacter() {
+  const d = getDerived();
+  const slotLabels = { weapon: "武器", armor: "防具", accessory: "飾品" };
+  const equipHtml = ["weapon", "armor", "accessory"].map(sl => {
+    const g = S.equip[sl];
+    if (!g) return `<div class="item-row"><span>${slotLabels[sl]}：<span class="muted">未裝備</span></span></div>`;
+    return `<div class="item-row">
+      <div>
+        <strong class="${RARITIES[g.rarity].cls}">${g.name} ${g.plus ? `+${g.plus}` : ""}</strong>
+        <span class="tag ${ELEMENTS[g.el].cls}">${ELEMENTS[g.el].icon}${ELEMENTS[g.el].name}</span>
+        <div class="muted">攻+${g.atk} 防+${g.def} 血+${g.hp} ${g.special ? `｜✨${g.special}` : ""} ${(g.affixes||[]).map(a=>`${a.label}+${a.val}${a.unit}`).join(" ")}</div>
+      </div>
+      <button class="btn-gold btn-sm" onclick="enhanceEquipped('${sl}')">🔨 強化</button>
+    </div>`;
+  }).join("");
+
+  const skillHtml = S.skills.length ? S.skills.map((s, i) => {
+    const info = SKILL_POOL.find(x => x.id === s.id);
+    return `<div class="item-row">
+      <div>
+        <strong class="${RARITIES[info.rarity].cls}">${info.name} Lv.${s.lv}</strong>
+        <span class="tag ${ELEMENTS[info.el].cls}">${ELEMENTS[info.el].icon}${ELEMENTS[info.el].name}</span>
+        <div class="muted">${info.desc}（冷卻 ${info.cd} 回合）</div>
+      </div>
+      <button class="btn-cyan btn-sm" onclick="upgradeSkill(${i})">升級 (1技能點)</button>
+    </div>`;
+  }).join("") : `<div class="muted">尚未習得技能。可於探索魔導書、神壇事件或命運抽獎中獲得（最多持有 5 個）。</div>`;
+
+  const renderStorageList = (src) => {
+    const arr = S[src];
+    if (!arr.length) return `<div class="muted">目前空無一物。</div>`;
+    return arr.map(it => {
+      const isGear = it.kind === "gear";
+      return `<div class="item-row">
+        <div>
+          <strong class="${isGear ? RARITIES[it.rarity].cls : ''}">${it.icon || ""} ${it.name}</strong>
+          ${isGear ? `<span class="tag ${ELEMENTS[it.el].cls}">${ELEMENTS[it.el].icon}</span> <span class="muted">攻${it.atk} 防${it.def} 血${it.hp}</span>` : `<span class="muted">${it.desc}</span>`}
+        </div>
+        <div style="display:flex;gap:4px;">
+          ${isGear ? `<button class="btn-green btn-sm" onclick="equipFromStorage('${src}','${it.uid}')">裝備</button>` : (it.type==="stone" ? `<button class="btn-cyan btn-sm" onclick="useBagItemInCombat('${it.uid}')">使用</button>` : "")}
+          <button class="btn-sm" onclick="moveStorage('${src}','${it.uid}')">${src==='bag'?'存入倉庫':'帶入包包'}</button>
+          <button class="btn-red btn-sm" onclick="sellItem('${src}','${it.uid}')">賣出</button>
+        </div>
+      </div>`;
+    }).join("");
+  };
+
+  return `
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span>⚡ 角色屬性與職業</span><span style="color:var(--gold);">剩餘屬性點：${S.res.statPts}</span></div>
+      <div style="margin-bottom:8px;">
+        <span class="muted">轉職職業：</span>
+        <select onchange="S.classId=this.value;saveState();renderAll()">
+          ${PLAYER_CLASSES.map(c => `<option value="${c.id}" ${S.classId===c.id?'selected':''}>${c.icon} ${c.name} — ${c.desc}</option>`).join("")}
+        </select>
+      </div>
+      ${[["str","力量 (物攻)"],["int","智識 (魔攻)"],["agi","敏捷 (暴擊/閃避)"],["vit","體質 (生命/防禦)"]].map(([k,lbl]) => `
+        <div class="item-row">
+          <span>${lbl}：<b>${S.stats[k]}</b></span>
+          <button class="btn-gold btn-sm" ${S.res.statPts>0?"":"disabled"} onclick="allocateStat('${k}')">+1</button>
+        </div>`).join("")}
+      <div class="muted" style="margin-top:6px;">總戰力面板：物攻 ${d.atk} ｜ 魔攻 ${d.matk} ｜ 防禦 ${d.def} ｜ 暴擊 ${d.crit}% ｜ 閃避 ${d.dodge}%</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🛡️ 已穿戴裝備（死亡不掉落）</span></div>
+      ${equipHtml}
+      <div class="divider"></div>
+      <div class="card-title"><span>🤝 出戰夥伴</span></div>
+      ${S.companions.length ? `
+        <select style="width:100%;" onchange="S.activeComp=this.value||null;saveState();renderAll()">
+          <option value="">不攜帶夥伴</option>
+          ${S.companions.map(cid => {
+            const cp = COMPANION_POOL.find(x => x.id === cid);
+            return `<option value="${cid}" ${S.activeComp===cid?'selected':''}>【${cp.role}】${cp.name} — ${cp.effect}</option>`;
+          }).join("")}
+        </select>` : `<div class="muted">尚未招募夥伴，可前往星界抽獎殿堂契約招募！</div>`}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>📘 持有技能 (${S.skills.length}/5)</span><span class="muted">技能點：${S.res.skillPts}</span></div>
+    ${skillHtml}
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span>🎒 探索包包 (${S.bag.length}/${S.bagCap})</span><span style="color:#f87171;font-size:11px;">⚠️ 死亡時全部遺失</span></div>
+      ${renderStorageList("bag")}
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span>📦 安全屋倉庫 (${S.warehouse.length}/${S.warehouseCap})</span>
+        <button class="btn-gold btn-sm" onclick="upgradeWarehouse()">擴建+5格 (${S.warehouseCap*10}金)</button>
+      </div>
+      ${renderStorageList("warehouse")}
+    </div>
+  </div>`;
+}
+
+function viewMarketGacha() {
+  if (!S.market.items.length) refreshMarket(true);
+  return `
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">
+        <span>⚖️ 王都自由市集（市民攤位）</span>
+        <button class="btn-sm" onclick="refreshMarket(false)">🔄 刷新 (25金)</button>
+      </div>
+      ${S.market.items.map((m, i) => `
+        <div class="item-row">
+          <div>
+            <div class="muted">攤主：${m.seller}</div>
+            <strong class="${m.item.kind==='gear'?RARITIES[m.item.rarity].cls:''}">${m.item.icon||""} ${m.item.name}</strong>
+            <div class="muted">${m.item.kind==='gear'?`攻${m.item.atk} 防${m.item.def} 血${m.item.hp}`:m.item.desc}</div>
+          </div>
+          <button class="btn-gold btn-sm" ${m.sold?'disabled':''} onclick="buyMarketItem(${i})">${m.sold?'已售出':`🪙 ${m.price}`}</button>
+        </div>`).join("")}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🌟 星界抽獎殿堂</span><span style="color:var(--gold);">持有抽獎券：${S.res.tickets}</span></div>
+      <div class="item-row">
+        <div><strong>⚔️ 秘寶裝備池</strong><div class="muted">高機率出稀有/史詩裝，低機率出【神器】</div></div>
+        <button class="btn-gold btn-sm" onclick="pullGacha('gear')">抽 1 次 (1券)</button>
+      </div>
+      <div class="item-row">
+        <div><strong>🤝 冒險夥伴契約池</strong><div class="muted">招募 8 種不同職業夥伴共同作戰</div></div>
+        <button class="btn-cyan btn-sm" onclick="pullGacha('companion')">抽 1 次 (1券)</button>
+      </div>
+      <div class="item-row">
+        <div><strong>🎲 命運奇遇盲盒</strong><div class="muted">隨機觸發奇遇：屬性點、金幣、強化石或【神級技能】</div></div>
+        <button class="btn-purple btn-sm" onclick="pullGacha('fate')">抽 1 次 (1券)</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ==================== 13. BOOT ==================== */
+if (!S.market.items.length) refreshMarket(true);
+renderAll();
+</script>
+</body>
+</html>
